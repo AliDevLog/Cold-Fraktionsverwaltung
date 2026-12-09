@@ -135,3 +135,19 @@ export interface ProtocolItem {
   updated_at: string;
   created_by: TopicUserRef;
 }
+
+export interface LeaderBanItem {
+  id: string;
+  player_name: string;
+  discord_tag: string;
+  faction: string;
+  duration: string;
+  expires_at: string | null;
+  reason: string;
+  link_url: string | null;
+  image_url: string | null;
+  created_by_id: string;
+  created_at: string;
+  updated_at: string;
+  created_by: TopicUserRef;
+}

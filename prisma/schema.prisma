@@ -28,6 +28,7 @@ model User {
   polls            Poll[]        @relation("PollCreator")
   poll_votes       PollVote[]    @relation("PollVoter")
   protocols        Protocol[]    @relation("ProtocolCreator")
+  leader_bans      LeaderBan[]   @relation("LeaderBanCreator")
 
   @@index([role_level])
   @@index([is_active])
@@ -179,4 +180,25 @@ model Protocol {
   @@index([created_by_id])
   @@index([created_at])
   @@map("protocols")
+}
+
+model LeaderBan {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  player_name   String   @db.VarChar(120)
+  discord_tag   String   @db.VarChar(120)
+  faction       String    @db.VarChar(120)
+  duration      String    @db.VarChar(120)
+  expires_at    DateTime?
+  reason        String    @db.Text
+  link_url      String?  @db.VarChar(512)
+  image_url     String?  @db.VarChar(512)
+  created_by_id String   @db.VarChar(36)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  created_by User @relation("LeaderBanCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "leader_bans_created_by_id_fkey")
+
+  @@index([created_by_id])
+  @@index([created_at])
+  @@map("leader_bans")
 }

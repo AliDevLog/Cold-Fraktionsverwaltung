@@ -10,5 +10,7 @@ public/uploads/topics/*
 !public/uploads/topics/.gitkeep
 public/uploads/protocols/*
 !public/uploads/protocols/.gitkeep
+public/uploads/leader-bans/*
+!public/uploads/leader-bans/.gitkeep
 *.tsbuildinfo
 next-env.d.ts

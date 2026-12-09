@@ -268,3 +268,48 @@ export const createProtocolSchema = z.object({
 });
 
 export const updateProtocolSchema = createProtocolSchema.partial();
+
+export const leaderBanImageSchema = z
+  .string()
+  .trim()
+  .max(512)
+  .optional()
+  .nullable()
+  .transform((v) => (v && v.length > 0 ? v : null))
+  .refine(
+    (v) => !v || /^\/uploads\/leader-bans\/[a-zA-Z0-9-]+\.webp$/.test(v),
+    "Ungültiger Bildpfad"
+  );
+
+export const createLeaderBanSchema = z.object({
+  player_name: z
+    .string()
+    .trim()
+    .min(2, "Name muss mindestens 2 Zeichen lang sein")
+    .max(120),
+  discord_tag: z
+    .string()
+    .trim()
+    .min(2, "Discord-Angabe erforderlich")
+    .max(120),
+  faction: z
+    .string()
+    .trim()
+    .min(2, "Fraktion erforderlich")
+    .max(120),
+  duration: z
+    .string()
+    .trim()
+    .min(1, "Dauer erforderlich")
+    .max(120),
+  expires_at: z.string().datetime().optional().nullable(),
+  reason: z
+    .string()
+    .trim()
+    .min(2, "Grund erforderlich")
+    .max(3000),
+  link_url: optionalHttpUrlSchema,
+  image_url: leaderBanImageSchema,
+});
+
+export const updateLeaderBanSchema = createLeaderBanSchema.partial();
