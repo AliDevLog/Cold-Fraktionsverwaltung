@@ -120,6 +120,11 @@ export const createConceptSchema = z.object({
     .trim()
     .min(1, "Bitte einen Zeitraum angeben")
     .max(160, "Zeitraum darf maximal 160 Zeichen lang sein"),
+  scheduled_at: z
+    .string()
+    .datetime()
+    .optional()
+    .nullable(),
   member_list_url: optionalHttpUrlSchema,
   member_list_file_url: optionalConceptFileSchema,
   status: conceptStatusSchema,
@@ -127,6 +132,18 @@ export const createConceptSchema = z.object({
 
 export const updateConceptStatusSchema = z.object({
   status: conceptStatusSchema,
+});
+
+export const updateConceptSchema = z.object({
+  faction_name: z.string().trim().min(2).max(120).optional(),
+  concept_url: optionalHttpUrlSchema,
+  concept_file_url: optionalConceptFileSchema,
+  ticket_url: httpUrlSchema.optional(),
+  invited_period: z.string().trim().min(1).max(160).optional(),
+  scheduled_at: z.string().datetime().optional().nullable(),
+  member_list_url: optionalHttpUrlSchema,
+  member_list_file_url: optionalConceptFileSchema,
+  status: conceptStatusSchema.optional(),
 });
 
 export const topicLinkSchema = z.object({
@@ -166,4 +183,54 @@ export const updateTopicSchema = z.object({
   description: z.string().trim().min(1).max(5000).optional(),
   image_urls: z.array(topicImageSchema).max(8).optional(),
   links: z.array(topicLinkSchema).max(10).optional(),
+});
+
+export const createAppointmentSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(2, "Titel muss mindestens 2 Zeichen lang sein")
+    .max(180, "Titel darf maximal 180 Zeichen lang sein"),
+  description: z
+    .string()
+    .trim()
+    .max(2000, "Beschreibung darf maximal 2000 Zeichen lang sein")
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  starts_at: z.string().datetime({ message: "Ungültiges Datum/Uhrzeit-Format" }),
+  is_global: z.boolean().default(false),
+});
+
+export const updateAppointmentSchema = z.object({
+  title: z.string().trim().min(2).max(180).optional(),
+  description: z
+    .string()
+    .trim()
+    .max(2000)
+    .optional()
+    .nullable()
+    .transform((v) => (v === undefined ? undefined : v && v.length > 0 ? v : null)),
+  starts_at: z.string().datetime().optional(),
+  is_global: z.boolean().optional(),
+});
+
+export const createPollSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(2, "Thema muss mindestens 2 Zeichen lang sein")
+    .max(180, "Thema darf maximal 180 Zeichen lang sein"),
+  description: z
+    .string()
+    .trim()
+    .max(2000)
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  expires_at: z.string().datetime().optional().nullable(),
+});
+
+export const votePollSchema = z.object({
+  choice: z.enum(["YES", "NO"]),
 });

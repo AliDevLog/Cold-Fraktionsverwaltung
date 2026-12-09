@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Plus,
@@ -10,6 +11,7 @@ import {
   Ticket,
   FileText,
   Trash2,
+  Pencil,
   X,
   CheckCircle2,
   XCircle,
@@ -152,16 +154,24 @@ function FileUploadField({
   );
 }
 
-export default function ConceptsPage() {
+function ConceptsContent() {
   const { socket } = useRealtime();
+  const searchParams = useSearchParams();
+  const highlightId = searchParams.get("highlight");
+  const searchParam = searchParams.get("search");
+  const shouldOpen = searchParams.get("open") === "1";
   const [concepts, setConcepts] = useState<ConceptItem[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(searchParam ?? "");
+  const [handledAutoOpen, setHandledAutoOpen] = useState(false);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [error, setError] = useState<string | null>(null);
 
-  // Modal state
+  // Modal state (Create & Edit)
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingConcept, setEditingConcept] = useState<ConceptItem | null>(
+    null
+  );
   const [modalTab, setModalTab] = useState<"details" | "members">("details");
   const [factionName, setFactionName] = useState("");
   const [conceptUrl, setConceptUrl] = useState("");
@@ -169,6 +179,8 @@ export default function ConceptsPage() {
   const [conceptFileName, setConceptFileName] = useState<string | null>(null);
   const [ticketUrl, setTicketUrl] = useState("");
   const [invitedPeriod, setInvitedPeriod] = useState("");
+  const [scheduleDate, setScheduleDate] = useState("");
+  const [scheduleTime, setScheduleTime] = useState("18:00");
   const [memberListUrl, setMemberListUrl] = useState("");
   const [memberListFileUrl, setMemberListFileUrl] = useState<string | null>(
     null
@@ -192,6 +204,36 @@ export default function ConceptsPage() {
   useEffect(() => {
     loadConcepts();
   }, [loadConcepts]);
+
+  useEffect(() => {
+    if (loading || handledAutoOpen) return;
+    const target = highlightId
+      ? concepts.find((c) => c.id === highlightId)
+      : searchParam
+        ? concepts.find(
+            (c) =>
+              c.faction_name.toLowerCase() === searchParam.toLowerCase()
+          )
+        : undefined;
+
+    if (!target) return;
+
+    const el = document.getElementById(`concept-${target.id}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (shouldOpen) {
+      setHandledAutoOpen(true);
+      openEditModal(target);
+    }
+  }, [
+    highlightId,
+    searchParam,
+    shouldOpen,
+    loading,
+    concepts,
+    handledAutoOpen,
+  ]);
 
   useEffect(() => {
     if (!socket) return;
@@ -223,6 +265,7 @@ export default function ConceptsPage() {
   }, [socket]);
 
   const resetModal = () => {
+    setEditingConcept(null);
     setModalTab("details");
     setFactionName("");
     setConceptUrl("");
@@ -230,6 +273,8 @@ export default function ConceptsPage() {
     setConceptFileName(null);
     setTicketUrl("");
     setInvitedPeriod("");
+    setScheduleDate("");
+    setScheduleTime("18:00");
     setMemberListUrl("");
     setMemberListFileUrl(null);
     setMemberListFileName(null);
@@ -237,14 +282,64 @@ export default function ConceptsPage() {
     setModalError(null);
   };
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const openEditModal = (item: ConceptItem) => {
+    setEditingConcept(item);
+    setModalTab("details");
+    setFactionName(item.faction_name);
+    setConceptUrl(item.concept_url ?? "");
+    setConceptFileUrl(item.concept_file_url);
+    setConceptFileName(
+      item.concept_file_url ? "Gespeicherte Konzept-Datei" : null
+    );
+    setTicketUrl(item.ticket_url);
+    setInvitedPeriod(item.invited_period);
+    if (item.scheduled_at) {
+      const dt = new Date(item.scheduled_at);
+      const y = dt.getFullYear();
+      const m = String(dt.getMonth() + 1).padStart(2, "0");
+      const d = String(dt.getDate()).padStart(2, "0");
+      const hh = String(dt.getHours()).padStart(2, "0");
+      const mm = String(dt.getMinutes()).padStart(2, "0");
+      setScheduleDate(`${y}-${m}-${d}`);
+      setScheduleTime(`${hh}:${mm}`);
+    } else {
+      setScheduleDate("");
+      setScheduleTime("18:00");
+    }
+    setMemberListUrl(item.member_list_url ?? "");
+    setMemberListFileUrl(item.member_list_file_url);
+    setMemberListFileName(
+      item.member_list_file_url ? "Gespeicherte Member-Liste" : null
+    );
+    setStatus(item.status);
+    setModalError(null);
+    setModalOpen(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setModalError(null);
     setSubmitting(true);
 
     try {
-      const res = await fetch("/api/concepts", {
-        method: "POST",
+      let scheduledAt: string | null = null;
+      if (scheduleDate) {
+        const dt = new Date(`${scheduleDate}T${scheduleTime || "18:00"}:00`);
+        if (Number.isNaN(dt.getTime())) {
+          setModalError("Bitte gültiges Datum und Uhrzeit angeben.");
+          setSubmitting(false);
+          return;
+        }
+        scheduledAt = dt.toISOString();
+      }
+
+      const url = editingConcept
+        ? `/api/concepts/${editingConcept.id}`
+        : "/api/concepts";
+      const method = editingConcept ? "PATCH" : "POST";
+
+      const res = await fetch(url, {
+        method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           faction_name: factionName,
@@ -252,6 +347,7 @@ export default function ConceptsPage() {
           concept_file_url: conceptFileUrl,
           ticket_url: ticketUrl,
           invited_period: invitedPeriod,
+          scheduled_at: scheduledAt,
           member_list_url: memberListUrl || null,
           member_list_file_url: memberListFileUrl,
           status,
@@ -385,14 +481,20 @@ export default function ConceptsPage() {
           {filtered.map((item) => {
             const meta = STATUS_META[item.status] ?? STATUS_META.WAITLIST;
             const StatusIcon = meta.icon;
+            const isHighlighted = highlightId === item.id;
 
             return (
               <motion.div
+                id={`concept-${item.id}`}
                 key={item.id}
                 layout
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                className={`flex flex-col justify-between rounded-2xl border p-5 backdrop-blur-sm transition ${meta.cardClass}`}
+                className={`flex flex-col justify-between rounded-2xl border p-5 backdrop-blur-sm transition ${meta.cardClass} ${
+                  isHighlighted
+                    ? "ring-2 ring-blue-400 shadow-2xl shadow-blue-500/25"
+                    : ""
+                }`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">
@@ -415,6 +517,23 @@ export default function ConceptsPage() {
                         {item.invited_period}
                       </span>
                     </div>
+
+                    {item.scheduled_at && (
+                      <div className="flex items-center gap-2 text-amber-300">
+                        <Clock className="h-4 w-4 shrink-0 text-amber-400" />
+                        <span>
+                          <strong>Kalender-Termin:</strong>{" "}
+                          {new Date(item.scheduled_at).toLocaleString("de-DE", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}{" "}
+                          Uhr (Global)
+                        </span>
+                      </div>
+                    )}
 
                     <div className="flex flex-wrap gap-2 pt-1">
                       {item.concept_url && (
@@ -509,10 +628,17 @@ export default function ConceptsPage() {
                     <option value="REJECTED">Abgelehnt</option>
                   </select>
 
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] text-slate-400">
+                  <div className="flex items-center gap-1.5">
+                    <span className="mr-1 text-[11px] text-slate-400">
                       von {item.created_by?.display_name ?? "Unbekannt"}
                     </span>
+                    <button
+                      title="Konzept bearbeiten"
+                      onClick={() => openEditModal(item)}
+                      className="rounded-lg border border-slate-700/80 bg-slate-800/70 p-1.5 text-slate-300 transition hover:bg-slate-700 hover:text-white"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
                     <button
                       title="Konzept löschen"
                       onClick={() => handleDelete(item)}
@@ -548,7 +674,9 @@ export default function ConceptsPage() {
               <div className="flex items-center justify-between border-b border-slate-800 px-6 py-4">
                 <div>
                   <h3 className="text-base font-semibold text-white">
-                    Konzept hinzufügen
+                    {editingConcept
+                      ? "Konzept bearbeiten"
+                      : "Konzept hinzufügen"}
                   </h3>
                   <p className="text-xs text-slate-400">
                     Fraktionskonzept & optionale Member-Liste hinterlegen
@@ -589,7 +717,7 @@ export default function ConceptsPage() {
                 </button>
               </div>
 
-              <form onSubmit={handleCreate} className="p-6">
+              <form onSubmit={handleSave} className="p-6">
                 {modalError && (
                   <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-300">
                     {modalError}
@@ -668,6 +796,27 @@ export default function ConceptsPage() {
                         placeholder="z. B. 10.12.2026 – 17.12.2026"
                         className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
                       />
+                    </div>
+
+                    <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3">
+                      <label className="mb-1.5 block text-xs font-medium text-amber-300">
+                        Kalender-Termin (Optional · wird automatisch global eingetragen)
+                      </label>
+                      <div className="grid grid-cols-2 gap-2.5">
+                        <input
+                          type="date"
+                          value={scheduleDate}
+                          onChange={(e) => setScheduleDate(e.target.value)}
+                          className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none"
+                        />
+                        <input
+                          type="time"
+                          value={scheduleTime}
+                          disabled={!scheduleDate}
+                          onChange={(e) => setScheduleTime(e.target.value)}
+                          className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none disabled:opacity-40"
+                        />
+                      </div>
                     </div>
 
                     <div>
@@ -773,7 +922,11 @@ export default function ConceptsPage() {
                           : "bg-blue-600 hover:bg-blue-500"
                     }`}
                   >
-                    {submitting ? "Speichere..." : "Konzept speichern"}
+                    {submitting
+                      ? "Speichere..."
+                      : editingConcept
+                        ? "Änderungen speichern"
+                        : "Konzept speichern"}
                   </button>
                 </div>
               </form>
@@ -782,5 +935,19 @@ export default function ConceptsPage() {
         )}
       </AnimatePresence>
     </div>
+  );
+}
+
+export default function ConceptsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="py-12 text-center text-sm text-slate-400">
+          Lade Konzepte...
+        </div>
+      }
+    >
+      <ConceptsContent />
+    </Suspense>
   );
 }

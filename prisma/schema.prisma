@@ -21,9 +21,12 @@ model User {
   sessions         Session[]
   audit_logs       AuditLog[] @relation("ActorLogs")
   concepts         Concept[]
-  created_topics   Topic[]    @relation("TopicCreator")
-  assigned_topics  Topic[]    @relation("TopicAssignee")
-  completed_topics Topic[]    @relation("TopicCompleter")
+  created_topics   Topic[]       @relation("TopicCreator")
+  assigned_topics  Topic[]       @relation("TopicAssignee")
+  completed_topics Topic[]       @relation("TopicCompleter")
+  appointments     Appointment[] @relation("AppointmentCreator")
+  polls            Poll[]        @relation("PollCreator")
+  poll_votes       PollVote[]    @relation("PollVoter")
 
   @@index([role_level])
   @@index([is_active])
@@ -67,8 +70,9 @@ model Concept {
   concept_url          String?  @db.VarChar(512)
   concept_file_url     String?  @db.VarChar(512)
   ticket_url           String   @db.VarChar(512)
-  invited_period       String   @db.VarChar(160)
-  member_list_url      String?  @db.VarChar(512)
+  invited_period       String    @db.VarChar(160)
+  scheduled_at         DateTime?
+  member_list_url      String?   @db.VarChar(512)
   member_list_file_url String?  @db.VarChar(512)
   status               String   @default("WAITLIST") @db.VarChar(24)
   created_by_id        String   @db.VarChar(36)
@@ -106,4 +110,56 @@ model Topic {
   @@index([created_by_id])
   @@index([completed_at])
   @@map("topics")
+}
+
+model Appointment {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  title         String   @db.VarChar(180)
+  description   String?  @db.Text
+  starts_at     DateTime
+  is_global     Boolean  @default(false)
+  link_url      String?  @db.VarChar(512)
+  created_by_id String   @db.VarChar(36)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  created_by User @relation("AppointmentCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "appointments_created_by_id_fkey")
+
+  @@index([starts_at])
+  @@index([is_global])
+  @@index([created_by_id])
+  @@map("appointments")
+}
+
+model Poll {
+  id            String     @id @default(uuid()) @db.VarChar(36)
+  title         String     @db.VarChar(180)
+  description   String?    @db.Text
+  expires_at    DateTime?
+  created_by_id String     @db.VarChar(36)
+  created_at    DateTime   @default(now())
+  updated_at    DateTime   @updatedAt
+
+  created_by User       @relation("PollCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "polls_created_by_id_fkey")
+  votes      PollVote[]
+
+  @@index([expires_at])
+  @@index([created_by_id])
+  @@map("polls")
+}
+
+model PollVote {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  poll_id    String   @db.VarChar(36)
+  user_id    String   @db.VarChar(36)
+  choice     String   @db.VarChar(12)
+  created_at DateTime @default(now())
+
+  poll Poll @relation(fields: [poll_id], references: [id], onDelete: Cascade, map: "poll_votes_poll_id_fkey")
+  user User @relation("PollVoter", fields: [user_id], references: [id], onDelete: Cascade, map: "poll_votes_user_id_fkey")
+
+  @@unique([poll_id, user_id])
+  @@index([poll_id])
+  @@index([user_id])
+  @@map("poll_votes")
 }

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { handleApiError, requireRole } from "@/lib/auth";
 import { createConceptSchema } from "@/lib/validation";
 import { createAuditLog } from "@/lib/audit";
+import { createGlobalCalendarAppointment } from "@/lib/appointments";
 import { emitSocketEvent } from "@/lib/socket-server";
 
 const CREATOR_SELECT = {
@@ -37,6 +38,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const data = createConceptSchema.parse(body);
 
+    const scheduledAtDate = data.scheduled_at
+      ? new Date(data.scheduled_at)
+      : null;
+
     const concept = await prisma.concept.create({
       data: {
         faction_name: data.faction_name,
@@ -44,6 +49,7 @@ export async function POST(req: NextRequest) {
         concept_file_url: data.concept_file_url ?? null,
         ticket_url: data.ticket_url,
         invited_period: data.invited_period,
+        scheduled_at: scheduledAtDate,
         member_list_url: data.member_list_url ?? null,
         member_list_file_url: data.member_list_file_url ?? null,
         status: data.status,
@@ -63,8 +69,20 @@ export async function POST(req: NextRequest) {
         concept_id: concept.id,
         faction_name: concept.faction_name,
         status: concept.status,
+        scheduled_at: scheduledAtDate ? scheduledAtDate.toISOString() : null,
       },
     });
+
+    if (scheduledAtDate) {
+      await createGlobalCalendarAppointment({
+        title: `Konzept: ${concept.faction_name}`,
+        description: `Zeitraum: ${concept.invited_period} · Ticket: ${concept.ticket_url}`,
+        startsAt: scheduledAtDate,
+        createdById: user.id,
+        source: "concepts",
+        linkUrl: `/dashboard/concepts?highlight=${concept.id}&open=1`,
+      });
+    }
 
     emitSocketEvent("concept:created", concept);
 

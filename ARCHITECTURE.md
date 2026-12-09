@@ -62,3 +62,23 @@ Unter `src/modules/_template/` liegt eine vollständige Vorlage, um neue Fachmod
    }
    ```
    Die Sidebar blendet den Eintrag automatisch nur für Benutzer ein, deren `role_level >= minRole` ist.
+
+---
+
+## 4. Automatische globale Kalender-Termine aus Modulen
+
+Wenn ein zukünftiges Modul (z. B. Sanktionssystem, Fraktionsgespräche, Konzepte) einen Termin erzeugt, der automatisch für alle sichtbar im **Terminkalender** erscheinen soll, nutze den zentralen Helper aus `src/lib/appointments.ts`:
+
+```ts
+import { createGlobalCalendarAppointment } from "@/lib/appointments";
+
+await createGlobalCalendarAppointment({
+  title: "Modultitel: Ereignis",
+  description: "Optionale Details",
+  startsAt: new Date(isoDateString),
+  createdById: user.id,
+  source: "modulname",
+});
+```
+
+Der Helper legt den Termin automatisch mit `is_global: true` in `appointments` an, protokolliert ihn in `audit_logs` und sendet ihn per Socket.IO (`appointment:created`) live an alle verbundenen Clients.

@@ -36,6 +36,7 @@ export interface ConceptItem {
   concept_file_url: string | null;
   ticket_url: string;
   invited_period: string;
+  scheduled_at: string | null;
   member_list_url: string | null;
   member_list_file_url: string | null;
   status: ConceptStatus;
@@ -78,4 +79,38 @@ export interface TopicItem {
   assigned_to: TopicUserRef | null;
   created_by: TopicUserRef;
   completed_by: TopicUserRef | null;
+}
+
+export interface AppointmentItem {
+  id: string;
+  title: string;
+  description: string | null;
+  starts_at: string;
+  is_global: boolean;
+  link_url: string | null;
+  created_by_id: string;
+  created_at: string;
+  updated_at: string;
+  created_by: TopicUserRef;
+}
+
+export type PollChoice = "YES" | "NO";
+
+export interface PollVoteItem {
+  id: string;
+  user_id: string;
+  choice: PollChoice;
+  user: TopicUserRef;
+}
+
+export interface PollItem {
+  id: string;
+  title: string;
+  description: string | null;
+  expires_at: string | null;
+  created_by_id: string;
+  created_at: string;
+  updated_at: string;
+  created_by: TopicUserRef;
+  votes: PollVoteItem[];
 }
