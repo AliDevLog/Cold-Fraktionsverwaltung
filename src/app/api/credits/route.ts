@@ -5,13 +5,8 @@ import { handleApiError, requireRole } from "@/lib/auth";
 import { createCreditSchema } from "@/lib/validation";
 import { createAuditLog } from "@/lib/audit";
 import { createGlobalCalendarAppointment } from "@/lib/appointments";
+import { ensureCreditSettings } from "@/lib/credit-settings";
 import { emitSocketEvent } from "@/lib/socket-server";
-
-const DEFAULT_PRESETS = [
-  { amount: 5000000, interestRate: 40 },
-  { amount: 3000000, interestRate: 33.33 },
-  { amount: 1000000, interestRate: 25 },
-];
 
 const FACTION_REF_SELECT = {
   id: true,
@@ -28,25 +23,6 @@ const USER_REF_SELECT = {
   display_name: true,
   avatar_url: true,
 } as const;
-
-export async function ensureCreditSettings() {
-  let settings = await prisma.creditSettings.findUnique({
-    where: { id: "default" },
-  });
-  if (!settings) {
-    settings = await prisma.creditSettings.create({
-      data: {
-        id: "default",
-        first_payment_weeks: 4,
-        recurring_payment_weeks: 2,
-        min_rate_percent: 25,
-        extra_credit_interest_step: 5,
-        presets: DEFAULT_PRESETS as Prisma.InputJsonValue,
-      },
-    });
-  }
-  return settings;
-}
 
 export async function GET() {
   try {

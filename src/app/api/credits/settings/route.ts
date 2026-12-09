@@ -5,7 +5,7 @@ import { handleApiError, requireRole } from "@/lib/auth";
 import { updateCreditSettingsSchema } from "@/lib/validation";
 import { createAuditLog } from "@/lib/audit";
 import { emitSocketEvent } from "@/lib/socket-server";
-import { ensureCreditSettings } from "@/app/api/credits/route";
+import { ensureCreditSettings } from "@/lib/credit-settings";
 
 export async function GET() {
   try {

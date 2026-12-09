@@ -124,14 +124,6 @@ export async function DELETE(
     await prisma.faction.delete({ where: { id } });
     await safeUnlinkLogo(existing.logo_url);
 
-    if (
-      data.logo_url !== undefined &&
-      existing.logo_url &&
-      existing.logo_url !== data.logo_url
-    ) {
-      await safeUnlinkLogo(existing.logo_url);
-    }
-
     await createAuditLog({
       actorId: user.id,
       action: "FACTION_DELETED",

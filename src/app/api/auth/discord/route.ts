@@ -1,8 +1,6 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-
-export const DISCORD_STATE_COOKIE = "fv_discord_state";
-export const DISCORD_VERIFIER_COOKIE = "fv_discord_verifier";
+import { DISCORD_STATE_COOKIE, DISCORD_VERIFIER_COOKIE } from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.DISCORD_CLIENT_ID?.trim();

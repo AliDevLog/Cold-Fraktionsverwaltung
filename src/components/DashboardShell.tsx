@@ -222,39 +222,41 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        {/* Modulare Erweiterungs-Zone */}
-        <div className="border-t border-slate-800/80 pt-5">
-          <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-            Module & Erweiterungen
-          </p>
-          <div className="space-y-1">
-            {visibleModules.map((mod) => {
-              const active = pathname === mod.href;
-              return (
-                <Link
-                  key={mod.id}
-                  href={mod.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                    active
-                      ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/25"
-                      : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
-                  }`}
-                >
-                  <span className="flex items-center gap-3">
-                    <Blocks className="h-4 w-4 shrink-0" />
-                    <span>{mod.name}</span>
-                  </span>
-                  {mod.badge && (
-                    <span className="rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
-                      {mod.badge}
+        {/* Modulare Erweiterungs-Zone (nur sichtbar wenn Module registriert sind) */}
+        {visibleModules.length > 0 && (
+          <div className="border-t border-slate-800/80 pt-5">
+            <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+              Module &amp; Erweiterungen
+            </p>
+            <div className="space-y-1">
+              {visibleModules.map((mod) => {
+                const active = pathname === mod.href;
+                return (
+                  <Link
+                    key={mod.id}
+                    href={mod.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                      active
+                        ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/25"
+                        : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
+                    }`}
+                  >
+                    <span className="flex items-center gap-3">
+                      <Blocks className="h-4 w-4 shrink-0" />
+                      <span>{mod.name}</span>
                     </span>
-                  )}
-                </Link>
-              );
-            })}
+                    {mod.badge && (
+                      <span className="rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                        {mod.badge}
+                      </span>
+                    )}
+                  </Link>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        )}
       </nav>
     </div>
   );

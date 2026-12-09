@@ -23,7 +23,7 @@ const securityHeaders = [
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob:",
+      "img-src 'self' data: blob: https://cdn.discordapp.com",
       "font-src 'self' data:",
       "connect-src 'self' ws: wss:",
       "frame-ancestors 'none'",

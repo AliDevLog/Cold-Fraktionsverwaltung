@@ -7,6 +7,8 @@ import { prisma } from "@/lib/prisma";
 import type { RoleLevel } from "@/lib/roles";
 
 export const SESSION_COOKIE_NAME = "fv_session";
+export const DISCORD_STATE_COOKIE = "fv_discord_state";
+export const DISCORD_VERIFIER_COOKIE = "fv_discord_verifier";
 export const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
 export interface SafeUser {

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
+  DISCORD_STATE_COOKIE,
+  DISCORD_VERIFIER_COOKIE,
   generateSessionToken,
   getSessionCookieOptions,
   hashToken,
@@ -13,10 +15,6 @@ import {
   recordLoginFailure,
 } from "@/lib/rate-limit";
 import { createAuditLog } from "@/lib/audit";
-import {
-  DISCORD_STATE_COOKIE,
-  DISCORD_VERIFIER_COOKIE,
-} from "@/app/api/auth/discord/route";
 
 function getClientIp(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for");
@@ -127,6 +125,7 @@ export async function GET(req: NextRequest) {
     const discordUser = (await userRes.json()) as {
       id?: string;
       username?: string;
+      avatar?: string | null;
     };
 
     if (!discordUser.id) {
@@ -164,6 +163,23 @@ export async function GET(req: NextRequest) {
     }
 
     clearLoginFailures(ip);
+
+    // Sync Discord avatar if user has no locally uploaded custom avatar
+    const discordAvatarUrl = discordUser.avatar
+      ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=256`
+      : null;
+
+    if (
+      discordAvatarUrl &&
+      (!user.avatar_url ||
+        user.avatar_url === "/default-avatar.svg" ||
+        user.avatar_url.startsWith("https://cdn.discordapp.com/"))
+    ) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { avatar_url: discordAvatarUrl },
+      });
+    }
 
     const rawToken = generateSessionToken();
     const tokenHash = hashToken(rawToken);
