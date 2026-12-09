@@ -34,6 +34,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  devIndicators: false,
   reactStrictMode: false,
   compress: true,
   serverExternalPackages: ["argon2", "sharp"],

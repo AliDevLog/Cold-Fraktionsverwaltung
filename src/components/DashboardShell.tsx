@@ -157,11 +157,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   const renderNavGroup = (
     title: string,
     items: typeof overviewNav,
-    titleClass = "text-slate-500"
+    accent: "blue" | "amber" = "blue"
   ) => (
     <div>
       <p
-        className={`mb-2 px-3 text-[11px] font-semibold tracking-wider uppercase ${titleClass}`}
+        className={`mb-2 px-3 text-[10px] font-bold tracking-[0.12em] uppercase ${
+          accent === "amber" ? "text-amber-400/80" : "text-slate-500"
+        }`}
       >
         {title}
       </p>
@@ -174,14 +176,35 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               onClick={() => setMobileMenuOpen(false)}
-              className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
+              className={`group relative flex items-center gap-3 rounded-xl border px-3 py-2 text-[13px] font-medium transition-all duration-150 ${
                 active
-                  ? "bg-blue-600/15 text-blue-400 border border-blue-500/25 shadow-sm"
-                  : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
+                  ? accent === "amber"
+                    ? "border-amber-500/30 bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent text-amber-200 shadow-sm"
+                    : "border-blue-500/30 bg-gradient-to-r from-blue-600/20 via-indigo-600/10 to-transparent text-white shadow-sm"
+                  : "border-transparent text-slate-400 hover:border-slate-800/80 hover:bg-slate-900/70 hover:text-slate-100"
               }`}
             >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{item.label}</span>
+              {active && (
+                <span
+                  className={`absolute left-0 h-5 w-1 rounded-r-full ${
+                    accent === "amber"
+                      ? "bg-amber-400 shadow-[0_0_10px_rgba(251,191,36,0.7)]"
+                      : "bg-blue-400 shadow-[0_0_10px_rgba(96,165,250,0.7)]"
+                  }`}
+                />
+              )}
+              <span
+                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg transition-colors ${
+                  active
+                    ? accent === "amber"
+                      ? "bg-amber-500/20 text-amber-300"
+                      : "bg-blue-500/20 text-blue-300"
+                    : "bg-slate-900/80 text-slate-400 group-hover:bg-slate-800 group-hover:text-slate-200"
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+              </span>
+              <span className="truncate">{item.label}</span>
             </Link>
           );
         })}
@@ -190,22 +213,25 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   );
 
   const renderSidebarContent = () => (
-    <div className="flex h-full flex-col">
+    <div className="relative flex h-full flex-col overflow-hidden">
+      {/* Subtle top ambient glow */}
+      <div className="pointer-events-none absolute -top-16 -left-16 h-40 w-40 rounded-full bg-blue-600/15 blur-3xl" />
+
       {/* Brand */}
-      <div className="flex h-16 items-center gap-3 border-b border-slate-800/80 px-5">
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-900 p-0.5 ring-1 ring-slate-700/70">
+      <div className="relative flex h-16 items-center gap-3 border-b border-slate-800/70 px-5">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-900/90 p-1 shadow-md shadow-blue-500/10 ring-1 ring-slate-700/70">
           <img
             src="/img/Cold_Logo.webp"
             alt="Cold Logo"
             className="h-full w-full object-contain"
           />
         </div>
-        <div>
-          <span className="block text-sm font-bold tracking-tight text-white">
+        <div className="min-w-0">
+          <span className="block truncate text-sm font-bold tracking-tight text-white">
             Fraktionsverwaltung
           </span>
-          <span className="block text-[11px] text-slate-400">
-            Internes Kontrollpanel
+          <span className="block truncate text-[11px] font-medium text-blue-400/80">
+            Cold Kontrollpanel
           </span>
         </div>
       </div>
@@ -213,36 +239,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {/* Sorted Navigation Groups */}
       <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
         {renderNavGroup("Übersicht", overviewNav)}
-        {renderNavGroup("Fraktions-Verwaltung", managementNav)}
-        {renderNavGroup("Organisation", orgNav)}
+        <div className="border-t border-slate-800/60 pt-4">
+          {renderNavGroup("Fraktions-Verwaltung", managementNav)}
+        </div>
+        <div className="border-t border-slate-800/60 pt-4">
+          {renderNavGroup("Organisation", orgNav)}
+        </div>
 
         {/* Leitungs-Bereich: strikt nur bei role_level === 3 */}
         {user.role_level === 3 && (
-          <div>
-            <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-amber-500/80 uppercase">
-              Leitungs-Bereich
-            </p>
-            <div className="space-y-1">
-              {adminNav.map((item) => {
-                const active = pathname === item.href;
-                const Icon = item.icon;
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
-                      active
-                        ? "bg-amber-500/15 text-amber-300 border border-amber-500/25 shadow-sm"
-                        : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
-                );
-              })}
-            </div>
+          <div className="border-t border-slate-800/60 pt-4">
+            {renderNavGroup("Leitungs-Bereich", adminNav, "amber")}
           </div>
         )}
 
@@ -282,6 +289,23 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
       </nav>
+
+      {/* Subtle Sidebar Footer */}
+      <div className="border-t border-slate-800/70 bg-slate-950/60 px-4 py-3">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="flex items-center gap-2 text-slate-400">
+            <span
+              className={`h-2 w-2 rounded-full ${
+                isConnected
+                  ? "bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"
+                  : "bg-amber-400"
+              }`}
+            />
+            {isConnected ? "Echtzeit verbunden" : "Verbinde..."}
+          </span>
+          <span className="font-mono text-[10px] text-slate-500">v1.0</span>
+        </div>
+      </div>
     </div>
   );
 
