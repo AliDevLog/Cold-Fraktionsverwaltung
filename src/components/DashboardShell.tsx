@@ -7,7 +7,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   LayoutDashboard,
   Users,
-  UserCog,
   ShieldCheck,
   ScrollText,
   Blocks,
@@ -61,11 +60,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       label: "Team-Übersicht",
       href: "/dashboard/team",
       icon: Users,
-    },
-    {
-      label: "Mein Account",
-      href: "/dashboard/account",
-      icon: UserCog,
     },
   ];
 
