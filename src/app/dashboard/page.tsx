@@ -102,6 +102,14 @@ export default function DashboardPage() {
       });
     };
 
+    let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+    const scheduleDashboardRefresh = () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(() => {
+        loadDashboard();
+      }, 150);
+    };
+
     const refreshEvents = [
       "user:created",
       "user:deleted",
@@ -131,13 +139,14 @@ export default function DashboardPage() {
 
     socket.on("audit:new", handleNewAudit);
     for (const ev of refreshEvents) {
-      socket.on(ev, loadDashboard);
+      socket.on(ev, scheduleDashboardRefresh);
     }
 
     return () => {
+      if (debounceTimer) clearTimeout(debounceTimer);
       socket.off("audit:new", handleNewAudit);
       for (const ev of refreshEvents) {
-        socket.off(ev, loadDashboard);
+        socket.off(ev, scheduleDashboardRefresh);
       }
     };
   }, [socket, loadDashboard]);

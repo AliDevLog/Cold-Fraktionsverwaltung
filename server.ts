@@ -47,6 +47,9 @@ app.prepare().then(async () => {
 
   const io = new SocketIOServer(httpServer, {
     path: "/socket.io",
+    pingInterval: 15000,
+    pingTimeout: 10000,
+    perMessageDeflate: false,
     cors: {
       origin: false,
       credentials: true,

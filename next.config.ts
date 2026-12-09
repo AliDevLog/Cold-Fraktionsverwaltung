@@ -34,7 +34,12 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  reactStrictMode: false,
+  compress: true,
   serverExternalPackages: ["argon2", "sharp"],
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion"],
+  },
   images: {
     unoptimized: true,
   },

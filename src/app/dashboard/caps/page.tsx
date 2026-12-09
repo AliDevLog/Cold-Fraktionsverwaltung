@@ -157,26 +157,46 @@ export default function CapsPage() {
       }));
     };
 
-    const onFactionSync = (_f: FactionItem) => {
-      loadCaps();
+    const onFactionCreatedOrUpdated = (f: FactionItem) => {
+      setBadFactions((prev) => {
+        const without = prev.filter((x) => x.id !== f.id);
+        if (f.faction_type === "BAD" && f.is_active) {
+          return [
+            ...without,
+            {
+              id: f.id,
+              name: f.name,
+              short_code: f.short_code,
+              color_hex: f.color_hex,
+              faction_type: f.faction_type,
+              is_active: f.is_active,
+            },
+          ].sort((a, b) => a.name.localeCompare(b.name));
+        }
+        return without;
+      });
+    };
+
+    const onFactionDeleted = ({ id }: { id: string }) => {
+      setBadFactions((prev) => prev.filter((f) => f.id !== id));
     };
 
     socket.on("cap:updated", onCapUpdated);
     socket.on("cap:matrix_updated", onMatrixUpdated);
     socket.on("cap:category_updated", onCategoryUpdated);
-    socket.on("faction:created", onFactionSync);
-    socket.on("faction:updated", onFactionSync);
-    socket.on("faction:deleted", onFactionSync);
+    socket.on("faction:created", onFactionCreatedOrUpdated);
+    socket.on("faction:updated", onFactionCreatedOrUpdated);
+    socket.on("faction:deleted", onFactionDeleted);
 
     return () => {
       socket.off("cap:updated", onCapUpdated);
       socket.off("cap:matrix_updated", onMatrixUpdated);
       socket.off("cap:category_updated", onCategoryUpdated);
-      socket.off("faction:created", onFactionSync);
-      socket.off("faction:updated", onFactionSync);
-      socket.off("faction:deleted", onFactionSync);
+      socket.off("faction:created", onFactionCreatedOrUpdated);
+      socket.off("faction:updated", onFactionCreatedOrUpdated);
+      socket.off("faction:deleted", onFactionDeleted);
     };
-  }, [socket, loadCaps]);
+  }, [socket]);
 
   const showSaved = (msg: string) => {
     setSavedNotice(msg);

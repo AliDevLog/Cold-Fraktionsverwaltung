@@ -128,17 +128,27 @@ export default function CreditsPage() {
         if (prev.some((c) => c.id === item.id)) return prev;
         return [item, ...prev];
       });
-      loadLogs();
     };
 
     const onUpdated = (item: CreditItem) => {
       setCredits((prev) => prev.map((c) => (c.id === item.id ? item : c)));
-      loadLogs();
     };
 
     const onDeleted = ({ id }: { id: string }) => {
       setCredits((prev) => prev.filter((c) => c.id !== id));
-      loadLogs();
+    };
+
+    const onAuditNew = (log: AuditLogItem) => {
+      if (
+        log.action === "CREDIT_PAYMENT" ||
+        log.action === "CREDIT_CREATED" ||
+        log.action === "CREDIT_DELETED"
+      ) {
+        setCreditLogs((prev) => {
+          if (prev.some((l) => l.id === log.id)) return prev;
+          return [log, ...prev].slice(0, 150);
+        });
+      }
     };
 
     const onSettingsUpdated = (nextSettings: CreditSettingsData) => {
@@ -195,6 +205,7 @@ export default function CreditsPage() {
     socket.on("credit:settings_updated", onSettingsUpdated);
     socket.on("faction:updated", onFactionUpdated);
     socket.on("faction:deleted", onFactionDeleted);
+    socket.on("audit:new", onAuditNew);
 
     return () => {
       socket.off("credit:created", onCreated);
@@ -203,8 +214,9 @@ export default function CreditsPage() {
       socket.off("credit:settings_updated", onSettingsUpdated);
       socket.off("faction:updated", onFactionUpdated);
       socket.off("faction:deleted", onFactionDeleted);
+      socket.off("audit:new", onAuditNew);
     };
-  }, [socket, loadLogs]);
+  }, [socket]);
 
   const openCreateModal = () => {
     setSelectedFactionId(badFactions[0]?.id ?? "");

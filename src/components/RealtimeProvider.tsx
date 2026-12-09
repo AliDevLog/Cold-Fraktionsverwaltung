@@ -56,6 +56,8 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
           path: "/socket.io",
           withCredentials: true,
           transports: ["websocket", "polling"],
+          reconnectionDelay: 500,
+          reconnectionDelayMax: 3000,
         });
 
         clientSocket.on("connect", () => {
