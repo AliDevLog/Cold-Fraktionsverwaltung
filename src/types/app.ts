@@ -4,6 +4,7 @@ export interface ClientUser {
   display_name: string;
   discord_id: string | null;
   avatar_url: string | null;
+  background_url: string | null;
   role_level: number;
   is_active: boolean;
   created_at: string;

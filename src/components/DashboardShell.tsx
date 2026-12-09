@@ -28,6 +28,7 @@ import {
 } from "lucide-react";
 import { useRealtime } from "@/components/RealtimeProvider";
 import { RoleBadge } from "@/components/RoleBadge";
+import { getPresetById } from "@/lib/backgrounds";
 import { REGISTERED_MODULES } from "@/modules/registry";
 
 const PAGE_TITLES: Record<string, string> = {
@@ -67,7 +68,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   const pageTitle = PAGE_TITLES[pathname] ?? "Fraktionsverwaltung";
 
-  const baseNav = [
+  const overviewNav = [
     {
       label: "Dashboard-Übersicht",
       href: "/dashboard",
@@ -78,20 +79,46 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       href: "/dashboard/team",
       icon: Users,
     },
+  ];
+
+  const managementNav = [
+    {
+      label: "Fraktionen",
+      href: "/dashboard/factions",
+      icon: Flag,
+    },
     {
       label: "Konzepte",
       href: "/dashboard/concepts",
       icon: FileText,
     },
     {
-      label: "Themen",
-      href: "/dashboard/topics",
-      icon: ListChecks,
+      label: "Individuelle Caps",
+      href: "/dashboard/caps",
+      icon: Gauge,
     },
+    {
+      label: "Kredite",
+      href: "/dashboard/credits",
+      icon: Landmark,
+    },
+    {
+      label: "Leadersperren",
+      href: "/dashboard/leader-bans",
+      icon: UserX,
+    },
+  ];
+
+  const orgNav = [
     {
       label: "Termine",
       href: "/dashboard/appointments",
       icon: CalendarDays,
+    },
+    {
+      label: "Themen",
+      href: "/dashboard/topics",
+      icon: ListChecks,
     },
     {
       label: "Abstimmungen",
@@ -102,26 +129,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       label: "Protokolle",
       href: "/dashboard/protocols",
       icon: ClipboardList,
-    },
-    {
-      label: "Leadersperren",
-      href: "/dashboard/leader-bans",
-      icon: UserX,
-    },
-    {
-      label: "Fraktionen",
-      href: "/dashboard/factions",
-      icon: Flag,
-    },
-    {
-      label: "Kredite",
-      href: "/dashboard/credits",
-      icon: Landmark,
-    },
-    {
-      label: "Individuelle Caps",
-      href: "/dashboard/caps",
-      icon: Gauge,
     },
   ];
 
@@ -140,6 +147,46 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   const visibleModules = REGISTERED_MODULES.filter(
     (mod) => user.role_level >= mod.minRole
+  );
+
+  const isCustomBg = Boolean(
+    user.background_url && user.background_url.startsWith("/uploads/backgrounds/")
+  );
+  const presetBg = getPresetById(user.background_url);
+
+  const renderNavGroup = (
+    title: string,
+    items: typeof overviewNav,
+    titleClass = "text-slate-500"
+  ) => (
+    <div>
+      <p
+        className={`mb-2 px-3 text-[11px] font-semibold tracking-wider uppercase ${titleClass}`}
+      >
+        {title}
+      </p>
+      <div className="space-y-1">
+        {items.map((item) => {
+          const active = pathname === item.href;
+          const Icon = item.icon;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
+                active
+                  ? "bg-blue-600/15 text-blue-400 border border-blue-500/25 shadow-sm"
+                  : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
+              }`}
+            >
+              <Icon className="h-4 w-4 shrink-0" />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
+      </div>
+    </div>
   );
 
   const renderSidebarContent = () => (
@@ -163,34 +210,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
-        <div>
-          <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-            Allgemein
-          </p>
-          <div className="space-y-1">
-            {baseNav.map((item) => {
-              const active = pathname === item.href;
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
-                    active
-                      ? "bg-blue-600/15 text-blue-400 border border-blue-500/25 shadow-sm"
-                      : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
-                  }`}
-                >
-                  <Icon className="h-4 w-4 shrink-0" />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+      {/* Sorted Navigation Groups */}
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-5">
+        {renderNavGroup("Übersicht", overviewNav)}
+        {renderNavGroup("Fraktions-Verwaltung", managementNav)}
+        {renderNavGroup("Organisation", orgNav)}
 
         {/* Leitungs-Bereich: strikt nur bei role_level === 3 */}
         {user.role_level === 3 && (
@@ -207,7 +231,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                     key={item.href}
                     href={item.href}
                     onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition ${
                       active
                         ? "bg-amber-500/15 text-amber-300 border border-amber-500/25 shadow-sm"
                         : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
@@ -262,7 +286,22 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-[#090d16]">
+    <div
+      style={
+        isCustomBg
+          ? {
+              backgroundImage: `linear-gradient(rgba(9, 13, 22, 0.78), rgba(9, 13, 22, 0.86)), url(${user.background_url})`,
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              backgroundAttachment: "fixed",
+            }
+          : {
+              backgroundImage: presetBg.cssGradient,
+              backgroundAttachment: "fixed",
+            }
+      }
+      className="flex min-h-screen bg-[#090d16]"
+    >
       {/* Fixed Desktop Sidebar */}
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-800/80 bg-slate-950/90 backdrop-blur-xl lg:block">
         {renderSidebarContent()}

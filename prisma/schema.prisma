@@ -13,8 +13,9 @@ model User {
   display_name  String     @db.VarChar(100)
   discord_id    String?    @unique @db.VarChar(32)
   password_hash String     @db.VarChar(255)
-  avatar_url    String?    @default("/default-avatar.svg") @db.VarChar(255)
-  role_level    Int        @default(1)
+  avatar_url     String?    @default("/default-avatar.svg") @db.VarChar(255)
+  background_url String?    @default("preset:cold-midnight") @db.VarChar(255)
+  role_level     Int        @default(1)
   is_active     Boolean    @default(true)
   created_at    DateTime   @default(now())
   updated_at    DateTime   @updatedAt

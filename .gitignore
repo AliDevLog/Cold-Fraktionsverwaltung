@@ -14,5 +14,7 @@ public/uploads/leader-bans/*
 !public/uploads/leader-bans/.gitkeep
 public/uploads/factions/*
 !public/uploads/factions/.gitkeep
+public/uploads/backgrounds/*
+!public/uploads/backgrounds/.gitkeep
 *.tsbuildinfo
 next-env.d.ts
