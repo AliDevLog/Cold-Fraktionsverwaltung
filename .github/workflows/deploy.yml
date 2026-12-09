@@ -1,0 +1,27 @@
+name: Deploy Cold Fraktionsverwaltung
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.2.2
+        with:
+          host: "178.254.41.118"
+          username: "root"
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: 22
+          script: |
+            set -euo pipefail
+            cd /opt/cold-fraktionsverwaltung
+            git fetch origin main
+            git reset --hard origin/main
+            docker compose up -d --force-recreate app
+            sleep 5
+            docker compose restart web
