@@ -506,7 +506,7 @@ export default function TopicsPage() {
             abgeschlossen)
           </h2>
           <p className="text-xs text-slate-400">
-            Themen festhalten, mit Dickschrift formatieren, zuweisen & abhaken
+            test Themen festhalten, mit Dickschrift formatieren, zuweisen & abhaken
           </p>
         </div>
 
