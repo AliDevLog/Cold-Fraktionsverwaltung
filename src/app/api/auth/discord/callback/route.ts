@@ -4,6 +4,7 @@ import {
   DISCORD_STATE_COOKIE,
   DISCORD_VERIFIER_COOKIE,
   generateSessionToken,
+  getPublicOrigin,
   getSessionCookieOptions,
   hashToken,
   SESSION_COOKIE_NAME,
@@ -25,7 +26,7 @@ function getClientIp(req: NextRequest): string {
 }
 
 function redirectWithReason(req: NextRequest, reason: string) {
-  const url = new URL("/", req.url);
+  const url = new URL("/", getPublicOrigin(req));
   url.searchParams.set("reason", reason);
   const res = NextResponse.redirect(url);
   res.cookies.delete(DISCORD_STATE_COOKIE);
@@ -46,9 +47,10 @@ export async function GET(req: NextRequest) {
 
     const clientId = process.env.DISCORD_CLIENT_ID?.trim();
     const clientSecret = process.env.DISCORD_CLIENT_SECRET?.trim();
+    const origin = getPublicOrigin(req);
     const redirectUri =
       process.env.DISCORD_REDIRECT_URI?.trim() ||
-      `${req.nextUrl.origin}/api/auth/discord/callback`;
+      `${origin}/api/auth/discord/callback`;
 
     if (!clientId || !clientSecret) {
       return redirectWithReason(
@@ -206,7 +208,7 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    const response = NextResponse.redirect(new URL("/dashboard", req.url));
+    const response = NextResponse.redirect(new URL("/dashboard", origin));
     response.cookies.delete(DISCORD_STATE_COOKIE);
     response.cookies.delete(DISCORD_VERIFIER_COOKIE);
     response.cookies.set(

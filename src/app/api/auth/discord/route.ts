@@ -1,12 +1,17 @@
 import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
-import { DISCORD_STATE_COOKIE, DISCORD_VERIFIER_COOKIE } from "@/lib/auth";
+import {
+  DISCORD_STATE_COOKIE,
+  DISCORD_VERIFIER_COOKIE,
+  getPublicOrigin,
+} from "@/lib/auth";
 
 export async function GET(req: NextRequest) {
   const clientId = process.env.DISCORD_CLIENT_ID?.trim();
+  const origin = getPublicOrigin(req);
   const redirectUri =
     process.env.DISCORD_REDIRECT_URI?.trim() ||
-    `${req.nextUrl.origin}/api/auth/discord/callback`;
+    `${origin}/api/auth/discord/callback`;
 
   if (!clientId) {
     return NextResponse.redirect(

@@ -111,6 +111,22 @@ export function getSessionCookieOptions(expiresAt: Date) {
   };
 }
 
+export function getPublicOrigin(req: {
+  headers: Headers;
+  nextUrl: { origin: string };
+}): string {
+  const configured = process.env.APP_URL?.trim().replace(/\/+$/, "");
+  if (configured) return configured;
+
+  const forwardedHost = req.headers.get("x-forwarded-host");
+  const forwardedProto = req.headers.get("x-forwarded-proto") || "https";
+  if (forwardedHost) {
+    return `${forwardedProto}://${forwardedHost}`;
+  }
+
+  return req.nextUrl.origin;
+}
+
 export async function getSessionFromToken(rawToken: string | undefined) {
   if (!rawToken || rawToken.length < 32) {
     return null;
