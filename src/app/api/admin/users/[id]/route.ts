@@ -2,7 +2,12 @@ import fs from "fs/promises";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { handleApiError, requireRole, SAFE_USER_SELECT } from "@/lib/auth";
+import {
+  handleApiError,
+  isMasterDiscordId,
+  requireRole,
+  SAFE_USER_SELECT,
+} from "@/lib/auth";
 import { uuidSchema } from "@/lib/validation";
 import { createAuditLog } from "@/lib/audit";
 import { emitSocketEvent, kickUserSockets } from "@/lib/socket-server";
@@ -34,6 +39,13 @@ export async function DELETE(
       return NextResponse.json(
         { error: "Benutzer nicht gefunden." },
         { status: 404 }
+      );
+    }
+
+    if (isMasterDiscordId(target.discord_id)) {
+      return NextResponse.json(
+        { error: "Dieser Leitungs-Account kann nicht gelöscht werden." },
+        { status: 403 }
       );
     }
 

@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   handleApiError,
+  isMasterDiscordId,
   requireRole,
   SAFE_USER_SELECT,
   toSafeUser,
@@ -70,7 +71,7 @@ export async function POST(req: NextRequest) {
         discord_id: data.discord_id,
         password_hash: unusableHash,
         avatar_url: "/default-avatar.svg",
-        role_level: data.role_level,
+        role_level: isMasterDiscordId(data.discord_id) ? 3 : data.role_level,
         is_active: true,
       },
       select: SAFE_USER_SELECT,

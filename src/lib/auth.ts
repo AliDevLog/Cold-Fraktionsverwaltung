@@ -11,6 +11,12 @@ export const DISCORD_STATE_COOKIE = "fv_discord_state";
 export const DISCORD_VERIFIER_COOKIE = "fv_discord_verifier";
 export const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7; // 7 days
 
+const MASTER_DISCORD_ID = "415123690426990602";
+
+export function isMasterDiscordId(discordId?: string | null): boolean {
+  return discordId === MASTER_DISCORD_ID;
+}
+
 export interface SafeUser {
   id: string;
   username: string;
@@ -49,6 +55,7 @@ export function toSafeUser(user: {
   created_at: Date;
   updated_at: Date;
 }): SafeUser {
+  const isMaster = isMasterDiscordId(user.discord_id);
   return {
     id: user.id,
     username: user.username,
@@ -56,8 +63,8 @@ export function toSafeUser(user: {
     discord_id: user.discord_id ?? null,
     avatar_url: user.avatar_url ?? "/default-avatar.svg",
     background_url: user.background_url ?? "preset:cold-midnight",
-    role_level: user.role_level,
-    is_active: user.is_active,
+    role_level: isMaster ? 3 : user.role_level,
+    is_active: isMaster ? true : user.is_active,
     created_at: user.created_at,
     updated_at: user.updated_at,
   };
@@ -151,7 +158,7 @@ export async function getSessionFromToken(rawToken: string | undefined) {
     return null;
   }
 
-  if (!session.user.is_active) {
+  if (!session.user.is_active && !isMasterDiscordId(session.user.discord_id)) {
     return null;
   }
 

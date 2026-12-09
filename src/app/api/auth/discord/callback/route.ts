@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
@@ -7,6 +8,7 @@ import {
   getPublicOrigin,
   getSessionCookieOptions,
   hashToken,
+  isMasterDiscordId,
   SESSION_COOKIE_NAME,
   SESSION_TTL_MS,
 } from "@/lib/auth";
@@ -127,6 +129,7 @@ export async function GET(req: NextRequest) {
     const discordUser = (await userRes.json()) as {
       id?: string;
       username?: string;
+      global_name?: string | null;
       avatar?: string | null;
     };
 
@@ -135,10 +138,44 @@ export async function GET(req: NextRequest) {
       return redirectWithReason(req, "Keine Discord-ID erhalten.");
     }
 
+    const discordAvatarUrl = discordUser.avatar
+      ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=256`
+      : null;
+
     // Look up user by verified discord_id in MariaDB
-    const user = await prisma.user.findUnique({
+    let user = await prisma.user.findUnique({
       where: { discord_id: discordUser.id },
     });
+
+    if (!user && isMasterDiscordId(discordUser.id)) {
+      const baseUsername = (
+        discordUser.username || `user_${discordUser.id.slice(-6)}`
+      )
+        .toLowerCase()
+        .replace(/[^a-z0-9_.-]/g, "")
+        .slice(0, 24) || `user_${discordUser.id.slice(-6)}`;
+
+      const existingName = await prisma.user.findUnique({
+        where: { username: baseUsername },
+        select: { id: true },
+      });
+      const finalUsername = existingName
+        ? `${baseUsername.slice(0, 18)}_${crypto.randomBytes(2).toString("hex")}`
+        : baseUsername;
+
+      user = await prisma.user.create({
+        data: {
+          username: finalUsername,
+          display_name:
+            discordUser.global_name || discordUser.username || "Leitung",
+          discord_id: discordUser.id,
+          password_hash: `DISCORD_ONLY_${crypto.randomBytes(32).toString("hex")}`,
+          avatar_url: discordAvatarUrl ?? "/default-avatar.svg",
+          role_level: 3,
+          is_active: true,
+        },
+      });
+    }
 
     if (!user) {
       recordLoginFailure(ip);
@@ -146,6 +183,16 @@ export async function GET(req: NextRequest) {
         req,
         `Zugriff verweigert: Dein Discord-Account (${discordUser.id}) ist keinem Benutzer zugewiesen.`
       );
+    }
+
+    if (
+      isMasterDiscordId(discordUser.id) &&
+      (user.role_level !== 3 || !user.is_active)
+    ) {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: { role_level: 3, is_active: true },
+      });
     }
 
     if (!user.is_active) {
@@ -167,10 +214,6 @@ export async function GET(req: NextRequest) {
     clearLoginFailures(ip);
 
     // Sync Discord avatar if user has no locally uploaded custom avatar
-    const discordAvatarUrl = discordUser.avatar
-      ? `https://cdn.discordapp.com/avatars/${discordUser.id}/${discordUser.avatar}.png?size=256`
-      : null;
-
     if (
       discordAvatarUrl &&
       (!user.avatar_url ||

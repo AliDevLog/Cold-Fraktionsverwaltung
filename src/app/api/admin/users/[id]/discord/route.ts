@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   handleApiError,
+  isMasterDiscordId,
   requireRole,
   SAFE_USER_SELECT,
   toSafeUser,
@@ -31,6 +32,13 @@ export async function PATCH(
       return NextResponse.json(
         { error: "Benutzer nicht gefunden." },
         { status: 404 }
+      );
+    }
+
+    if (isMasterDiscordId(target.discord_id)) {
+      return NextResponse.json(
+        { error: "Die Discord-ID dieses Accounts kann nicht geändert werden." },
+        { status: 403 }
       );
     }
 
