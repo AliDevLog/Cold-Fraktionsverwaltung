@@ -1,0 +1,389 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  LayoutDashboard,
+  Users,
+  UserCog,
+  ShieldCheck,
+  ScrollText,
+  Blocks,
+  ChevronDown,
+  Camera,
+  Settings,
+  LogOut,
+  Menu,
+  X,
+  Shield,
+} from "lucide-react";
+import { useRealtime } from "@/components/RealtimeProvider";
+import { RoleBadge } from "@/components/RoleBadge";
+import { REGISTERED_MODULES } from "@/modules/registry";
+
+const PAGE_TITLES: Record<string, string> = {
+  "/dashboard": "Dashboard-Übersicht",
+  "/dashboard/team": "Team-Übersicht",
+  "/dashboard/account": "Mein Account",
+  "/dashboard/admin/users": "Benutzerverwaltung",
+  "/dashboard/admin/logs": "Audit-Log",
+  "/dashboard/modules/template": "Modul-Vorlage",
+};
+
+export function DashboardShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const { user, loading, isConnected, logout, openAvatarModal } = useRealtime();
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  if (loading || !user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-[#090d16]">
+        <div className="flex flex-col items-center gap-3">
+          <div className="h-9 w-9 animate-spin rounded-full border-2 border-blue-500 border-t-transparent" />
+          <p className="text-sm text-slate-400">Sitzung wird verifiziert...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const pageTitle = PAGE_TITLES[pathname] ?? "Fraktionsverwaltung";
+
+  const baseNav = [
+    {
+      label: "Dashboard-Übersicht",
+      href: "/dashboard",
+      icon: LayoutDashboard,
+    },
+    {
+      label: "Team-Übersicht",
+      href: "/dashboard/team",
+      icon: Users,
+    },
+    {
+      label: "Mein Account",
+      href: "/dashboard/account",
+      icon: UserCog,
+    },
+  ];
+
+  const adminNav = [
+    {
+      label: "Benutzerverwaltung",
+      href: "/dashboard/admin/users",
+      icon: ShieldCheck,
+    },
+    {
+      label: "Audit-Log",
+      href: "/dashboard/admin/logs",
+      icon: ScrollText,
+    },
+  ];
+
+  const visibleModules = REGISTERED_MODULES.filter(
+    (mod) => user.role_level >= mod.minRole
+  );
+
+  const renderSidebarContent = () => (
+    <div className="flex h-full flex-col">
+      {/* Brand */}
+      <div className="flex h-16 items-center gap-3 border-b border-slate-800/80 px-5">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/20">
+          <Shield className="h-5 w-5 text-white" />
+        </div>
+        <div>
+          <span className="block text-sm font-bold tracking-tight text-white">
+            Fraktionsverwaltung
+          </span>
+          <span className="block text-[11px] text-slate-400">
+            Internes Kontrollpanel
+          </span>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+        <div>
+          <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            Allgemein
+          </p>
+          <div className="space-y-1">
+            {baseNav.map((item) => {
+              const active = pathname === item.href;
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                    active
+                      ? "bg-blue-600/15 text-blue-400 border border-blue-500/25 shadow-sm"
+                      : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Leitungs-Bereich: strikt nur bei role_level === 3 */}
+        {user.role_level === 3 && (
+          <div>
+            <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-amber-500/80 uppercase">
+              Leitungs-Bereich
+            </p>
+            <div className="space-y-1">
+              {adminNav.map((item) => {
+                const active = pathname === item.href;
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                      active
+                        ? "bg-amber-500/15 text-amber-300 border border-amber-500/25 shadow-sm"
+                        : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Modulare Erweiterungs-Zone */}
+        <div className="border-t border-slate-800/80 pt-5">
+          <p className="mb-2 px-3 text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
+            Module & Erweiterungen
+          </p>
+          <div className="space-y-1">
+            {visibleModules.map((mod) => {
+              const active = pathname === mod.href;
+              return (
+                <Link
+                  key={mod.id}
+                  href={mod.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={`flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+                    active
+                      ? "bg-indigo-500/15 text-indigo-300 border border-indigo-500/25"
+                      : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-200 border border-transparent"
+                  }`}
+                >
+                  <span className="flex items-center gap-3">
+                    <Blocks className="h-4 w-4 shrink-0" />
+                    <span>{mod.name}</span>
+                  </span>
+                  {mod.badge && (
+                    <span className="rounded-md bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                      {mod.badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      </nav>
+    </div>
+  );
+
+  return (
+    <div className="flex min-h-screen bg-[#090d16]">
+      {/* Fixed Desktop Sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-800/80 bg-slate-950/90 backdrop-blur-xl lg:block">
+        {renderSidebarContent()}
+      </aside>
+
+      {/* Mobile Sidebar Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm lg:hidden"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            <motion.aside
+              initial={{ x: -260 }}
+              animate={{ x: 0 }}
+              exit={{ x: -260 }}
+              transition={{ type: "spring", damping: 28, stiffness: 300 }}
+              onClick={(e) => e.stopPropagation()}
+              className="h-full w-64 border-r border-slate-800 bg-slate-950"
+            >
+              <div className="absolute top-4 right-3">
+                <button
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+              {renderSidebarContent()}
+            </motion.aside>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Main Content Area */}
+      <div className="flex flex-1 flex-col lg:pl-64">
+        {/* Topbar */}
+        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-800/80 bg-slate-950/75 px-4 backdrop-blur-xl sm:px-6">
+          <div className="flex items-center gap-3">
+            <button
+              onClick={() => setMobileMenuOpen(true)}
+              className="rounded-lg p-2 text-slate-400 hover:bg-slate-800 hover:text-white lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div>
+              <h1 className="text-base font-semibold text-white sm:text-lg">
+                {pageTitle}
+              </h1>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {/* Live Indicator */}
+            <div
+              className={`hidden items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium sm:inline-flex ${
+                isConnected
+                  ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-300"
+                  : "border-amber-500/25 bg-amber-500/10 text-amber-300"
+              }`}
+            >
+              <span className="relative flex h-2 w-2">
+                {isConnected && (
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                )}
+                <span
+                  className={`relative inline-flex h-2 w-2 rounded-full ${
+                    isConnected ? "bg-emerald-400" : "bg-amber-400"
+                  }`}
+                />
+              </span>
+              <span>{isConnected ? "System Live" : "Verbinde..."}</span>
+            </div>
+
+            {/* Profile Dropdown */}
+            <div className="relative">
+              <button
+                onClick={() => setDropdownOpen((o) => !o)}
+                className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 py-1.5 pr-3 pl-1.5 transition hover:border-slate-700 hover:bg-slate-900"
+              >
+                <img
+                  src={user.avatar_url || "/default-avatar.svg"}
+                  alt={user.display_name}
+                  className="h-8 w-8 rounded-full border border-slate-700 object-cover"
+                />
+                <div className="hidden text-left sm:block">
+                  <div className="flex items-center gap-2">
+                    <span className="text-sm font-medium text-slate-100">
+                      {user.display_name}
+                    </span>
+                    <RoleBadge roleLevel={user.role_level} compact />
+                  </div>
+                </div>
+                <ChevronDown
+                  className={`h-4 w-4 text-slate-400 transition-transform ${
+                    dropdownOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              <AnimatePresence>
+                {dropdownOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-10"
+                      onClick={() => setDropdownOpen(false)}
+                    />
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                      transition={{ duration: 0.15 }}
+                      className="absolute right-0 z-20 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-800 bg-slate-900/95 p-1.5 shadow-2xl backdrop-blur-xl"
+                    >
+                      <div className="border-b border-slate-800/80 px-3 py-2.5">
+                        <p className="text-sm font-semibold text-white">
+                          {user.display_name}
+                        </p>
+                        <p className="text-xs text-slate-400">
+                          @{user.username}
+                        </p>
+                        <div className="mt-2">
+                          <RoleBadge roleLevel={user.role_level} />
+                        </div>
+                      </div>
+
+                      <div className="py-1">
+                        <button
+                          onClick={() => {
+                            setDropdownOpen(false);
+                            openAvatarModal();
+                          }}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-200 transition hover:bg-slate-800"
+                        >
+                          <Camera className="h-4 w-4 text-blue-400" />
+                          <span>Profilbild bearbeiten</span>
+                        </button>
+                        <Link
+                          href="/dashboard/account"
+                          onClick={() => setDropdownOpen(false)}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-slate-200 transition hover:bg-slate-800"
+                        >
+                          <Settings className="h-4 w-4 text-slate-400" />
+                          <span>Account-Einstellungen</span>
+                        </Link>
+                      </div>
+
+                      <div className="border-t border-slate-800/80 pt-1">
+                        <button
+                          onClick={() => {
+                            setDropdownOpen(false);
+                            logout();
+                          }}
+                          className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-red-400 transition hover:bg-red-500/10"
+                        >
+                          <LogOut className="h-4 w-4" />
+                          <span>Abmelden</span>
+                        </button>
+                      </div>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </header>
+
+        {/* Page Content with smooth Framer Motion transition */}
+        <main className="flex-1 p-4 sm:p-6 lg:p-8">
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="mx-auto max-w-7xl"
+          >
+            {children}
+          </motion.div>
+        </main>
+      </div>
+    </div>
+  );
+}

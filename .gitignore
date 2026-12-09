@@ -1,0 +1,8 @@
+node_modules/
+.next/
+.env
+.env.local
+public/uploads/avatars/*
+!public/uploads/avatars/.gitkeep
+*.tsbuildinfo
+next-env.d.ts

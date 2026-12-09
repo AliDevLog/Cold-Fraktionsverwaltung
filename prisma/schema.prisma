@@ -1,0 +1,58 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String     @id @default(uuid()) @db.VarChar(36)
+  username      String     @unique @db.VarChar(64)
+  display_name  String     @db.VarChar(100)
+  password_hash String     @db.VarChar(255)
+  avatar_url    String?    @default("/default-avatar.svg") @db.VarChar(255)
+  role_level    Int        @default(1)
+  is_active     Boolean    @default(true)
+  created_at    DateTime   @default(now())
+  updated_at    DateTime   @updatedAt
+
+  sessions      Session[]
+  audit_logs    AuditLog[] @relation("ActorLogs")
+
+  @@index([role_level])
+  @@index([is_active])
+  @@map("users")
+}
+
+model Session {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  user_id    String   @db.VarChar(36)
+  token_hash String   @unique @db.VarChar(128)
+  user_agent String?  @db.VarChar(512)
+  expires_at DateTime
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id])
+  @@index([expires_at])
+  @@map("sessions")
+}
+
+model AuditLog {
+  id             String   @id @default(uuid()) @db.VarChar(36)
+  actor_id       String   @db.VarChar(36)
+  action         String   @db.VarChar(64)
+  target_user_id String?  @db.VarChar(36)
+  details        Json?
+  created_at     DateTime @default(now())
+
+  actor User @relation("ActorLogs", fields: [actor_id], references: [id], onDelete: Cascade)
+
+  @@index([actor_id])
+  @@index([action])
+  @@index([target_user_id])
+  @@index([created_at])
+  @@map("audit_logs")
+}
