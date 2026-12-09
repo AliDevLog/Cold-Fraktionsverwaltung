@@ -18,9 +18,12 @@ model User {
   created_at    DateTime   @default(now())
   updated_at    DateTime   @updatedAt
 
-  sessions      Session[]
-  audit_logs    AuditLog[] @relation("ActorLogs")
-  concepts      Concept[]
+  sessions         Session[]
+  audit_logs       AuditLog[] @relation("ActorLogs")
+  concepts         Concept[]
+  created_topics   Topic[]    @relation("TopicCreator")
+  assigned_topics  Topic[]    @relation("TopicAssignee")
+  completed_topics Topic[]    @relation("TopicCompleter")
 
   @@index([role_level])
   @@index([is_active])
@@ -78,4 +81,29 @@ model Concept {
   @@index([created_by_id])
   @@index([created_at])
   @@map("concepts")
+}
+
+model Topic {
+  id              String    @id @default(uuid()) @db.VarChar(36)
+  title           String    @db.VarChar(180)
+  description     String    @db.Text
+  image_urls      Json?
+  links           Json?
+  is_completed    Boolean   @default(false)
+  completed_at    DateTime?
+  assigned_to_id  String?   @db.VarChar(36)
+  created_by_id   String    @db.VarChar(36)
+  completed_by_id String?   @db.VarChar(36)
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+
+  assigned_to  User? @relation("TopicAssignee", fields: [assigned_to_id], references: [id], onDelete: SetNull, map: "topics_assigned_to_id_fkey")
+  created_by   User  @relation("TopicCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "topics_created_by_id_fkey")
+  completed_by User? @relation("TopicCompleter", fields: [completed_by_id], references: [id], onDelete: SetNull, map: "topics_completed_by_id_fkey")
+
+  @@index([is_completed])
+  @@index([assigned_to_id])
+  @@index([created_by_id])
+  @@index([completed_at])
+  @@map("topics")
 }

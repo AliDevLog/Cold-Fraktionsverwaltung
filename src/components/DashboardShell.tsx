@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Users,
   FileText,
+  ListChecks,
   ShieldCheck,
   ScrollText,
   Blocks,
@@ -27,6 +28,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard": "Dashboard-Übersicht",
   "/dashboard/team": "Team-Übersicht",
   "/dashboard/concepts": "Konzepte",
+  "/dashboard/topics": "Themen",
   "/dashboard/account": "Mein Account",
   "/dashboard/admin/users": "Benutzerverwaltung",
   "/dashboard/admin/logs": "Audit-Log",
@@ -67,6 +69,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       label: "Konzepte",
       href: "/dashboard/concepts",
       icon: FileText,
+    },
+    {
+      label: "Themen",
+      href: "/dashboard/topics",
+      icon: ListChecks,
     },
   ];
 

@@ -6,5 +6,7 @@ public/uploads/avatars/*
 !public/uploads/avatars/.gitkeep
 public/uploads/concepts/*
 !public/uploads/concepts/.gitkeep
+public/uploads/topics/*
+!public/uploads/topics/.gitkeep
 *.tsbuildinfo
 next-env.d.ts

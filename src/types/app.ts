@@ -49,3 +49,33 @@ export interface ConceptItem {
     avatar_url: string | null;
   };
 }
+
+export interface TopicLinkItem {
+  label: string;
+  url: string;
+}
+
+export interface TopicUserRef {
+  id: string;
+  username: string;
+  display_name: string;
+  avatar_url: string | null;
+}
+
+export interface TopicItem {
+  id: string;
+  title: string;
+  description: string;
+  image_urls: string[];
+  links: TopicLinkItem[];
+  is_completed: boolean;
+  completed_at: string | null;
+  assigned_to_id: string | null;
+  created_by_id: string;
+  completed_by_id: string | null;
+  created_at: string;
+  updated_at: string;
+  assigned_to: TopicUserRef | null;
+  created_by: TopicUserRef;
+  completed_by: TopicUserRef | null;
+}

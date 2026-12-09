@@ -128,3 +128,42 @@ export const createConceptSchema = z.object({
 export const updateConceptStatusSchema = z.object({
   status: conceptStatusSchema,
 });
+
+export const topicLinkSchema = z.object({
+  label: z
+    .string()
+    .trim()
+    .min(1, "Link-Bezeichnung erforderlich")
+    .max(80, "Link-Bezeichnung darf maximal 80 Zeichen lang sein"),
+  url: httpUrlSchema,
+});
+
+export const topicImageSchema = z
+  .string()
+  .trim()
+  .regex(/^\/uploads\/topics\/[a-zA-Z0-9-]+\.webp$/, "Ungültiger Bildpfad");
+
+export const createTopicSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(2, "Thema muss mindestens 2 Zeichen lang sein")
+    .max(180, "Thema darf maximal 180 Zeichen lang sein"),
+  description: z
+    .string()
+    .trim()
+    .min(1, "Beschreibung ist erforderlich")
+    .max(5000, "Beschreibung darf maximal 5000 Zeichen lang sein"),
+  assigned_to_id: uuidSchema.nullable().optional(),
+  image_urls: z.array(topicImageSchema).max(8).optional().default([]),
+  links: z.array(topicLinkSchema).max(10).optional().default([]),
+});
+
+export const updateTopicSchema = z.object({
+  is_completed: z.boolean().optional(),
+  assigned_to_id: uuidSchema.nullable().optional(),
+  title: z.string().trim().min(2).max(180).optional(),
+  description: z.string().trim().min(1).max(5000).optional(),
+  image_urls: z.array(topicImageSchema).max(8).optional(),
+  links: z.array(topicLinkSchema).max(10).optional(),
+});
