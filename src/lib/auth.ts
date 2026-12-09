@@ -13,6 +13,7 @@ export interface SafeUser {
   id: string;
   username: string;
   display_name: string;
+  discord_id: string | null;
   avatar_url: string | null;
   role_level: number;
   is_active: boolean;
@@ -24,6 +25,7 @@ export const SAFE_USER_SELECT = {
   id: true,
   username: true,
   display_name: true,
+  discord_id: true,
   avatar_url: true,
   role_level: true,
   is_active: true,
@@ -35,6 +37,7 @@ export function toSafeUser(user: {
   id: string;
   username: string;
   display_name: string;
+  discord_id?: string | null;
   avatar_url: string | null;
   role_level: number;
   is_active: boolean;
@@ -45,6 +48,7 @@ export function toSafeUser(user: {
     id: user.id,
     username: user.username,
     display_name: user.display_name,
+    discord_id: user.discord_id ?? null,
     avatar_url: user.avatar_url ?? "/default-avatar.svg",
     role_level: user.role_level,
     is_active: user.is_active,

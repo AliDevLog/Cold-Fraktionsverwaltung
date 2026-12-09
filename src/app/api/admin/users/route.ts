@@ -1,8 +1,8 @@
+import crypto from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import {
   handleApiError,
-  hashPassword,
   requireRole,
   SAFE_USER_SELECT,
   toSafeUser,
@@ -47,13 +47,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const passwordHash = await hashPassword(data.password);
+    if (data.discord_id) {
+      const existingDiscord = await prisma.user.findUnique({
+        where: { discord_id: data.discord_id },
+        select: { id: true },
+      });
+      if (existingDiscord) {
+        return NextResponse.json(
+          { error: "Diese Discord-ID ist bereits einem anderen Account zugewiesen." },
+          { status: 409 }
+        );
+      }
+    }
+
+    // Unusable random hash since authentication is strictly Discord-only
+    const unusableHash = `DISCORD_ONLY_${crypto.randomBytes(32).toString("hex")}`;
 
     const created = await prisma.user.create({
       data: {
         username: data.username,
         display_name: data.display_name,
-        password_hash: passwordHash,
+        discord_id: data.discord_id,
+        password_hash: unusableHash,
         avatar_url: "/default-avatar.svg",
         role_level: data.role_level,
         is_active: true,
@@ -70,6 +85,7 @@ export async function POST(req: NextRequest) {
       details: {
         username: safeUser.username,
         display_name: safeUser.display_name,
+        discord_id: safeUser.discord_id,
         role_level: safeUser.role_level,
       },
     });

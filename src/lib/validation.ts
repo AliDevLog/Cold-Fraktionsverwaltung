@@ -39,11 +39,32 @@ export const changePasswordSchema = z.object({
   new_password: passwordSchema,
 });
 
+export const requiredDiscordIdSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{17,22}$/, "Discord-ID muss aus 17 bis 22 Ziffern bestehen");
+
+export const discordIdSchema = z
+  .string()
+  .trim()
+  .max(32)
+  .optional()
+  .nullable()
+  .transform((v) => (v && v.length > 0 ? v : null))
+  .refine(
+    (v) => !v || /^\d{17,22}$/.test(v),
+    "Discord-ID muss aus 17 bis 22 Ziffern bestehen"
+  );
+
 export const createUserSchema = z.object({
   username: usernameSchema,
   display_name: displayNameSchema,
-  password: passwordSchema,
   role_level: roleLevelSchema,
+  discord_id: requiredDiscordIdSchema,
+});
+
+export const updateDiscordIdSchema = z.object({
+  discord_id: discordIdSchema,
 });
 
 export const updateRoleSchema = z.object({

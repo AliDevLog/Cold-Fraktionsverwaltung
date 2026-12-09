@@ -6,31 +6,16 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   UserPlus,
   Search,
-  KeyRound,
   Ban,
   CheckCircle,
   Trash2,
-  Copy,
-  Check,
-  Wand2,
   X,
   ShieldAlert,
+  Link2,
 } from "lucide-react";
 import { useRealtime } from "@/components/RealtimeProvider";
 import { RoleBadge } from "@/components/RoleBadge";
 import type { ClientUser } from "@/types/app";
-
-function generateRandomPassword(length = 14): string {
-  const chars =
-    "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*";
-  const array = new Uint32Array(length);
-  crypto.getRandomValues(array);
-  let out = "";
-  for (let i = 0; i < length; i++) {
-    out += chars[array[i] % chars.length];
-  }
-  return out;
-}
 
 export default function AdminUsersPage() {
   const router = useRouter();
@@ -49,16 +34,14 @@ export default function AdminUsersPage() {
   const [createOpen, setCreateOpen] = useState(false);
   const [newUsername, setNewUsername] = useState("");
   const [newDisplayName, setNewDisplayName] = useState("");
-  const [newPassword, setNewPassword] = useState("");
+  const [newDiscordId, setNewDiscordId] = useState("");
   const [newRole, setNewRole] = useState<number>(1);
-  const [copiedCreate, setCopiedCreate] = useState(false);
   const [submittingCreate, setSubmittingCreate] = useState(false);
 
-  // Reset Password Modal
-  const [resetTarget, setResetTarget] = useState<ClientUser | null>(null);
-  const [resetPw, setResetPw] = useState("");
-  const [copiedReset, setCopiedReset] = useState(false);
-  const [submittingReset, setSubmittingReset] = useState(false);
+  // Edit Discord-ID Modal
+  const [discordTarget, setDiscordTarget] = useState<ClientUser | null>(null);
+  const [discordInput, setDiscordInput] = useState("");
+  const [submittingDiscord, setSubmittingDiscord] = useState(false);
 
   const loadUsers = useCallback(async () => {
     const res = await fetch("/api/admin/users", { cache: "no-store" });
@@ -144,7 +127,7 @@ export default function AdminUsersPage() {
         body: JSON.stringify({
           username: newUsername,
           display_name: newDisplayName,
-          password: newPassword,
+          discord_id: newDiscordId.trim(),
           role_level: newRole,
         }),
       });
@@ -162,7 +145,7 @@ export default function AdminUsersPage() {
         setCreateOpen(false);
         setNewUsername("");
         setNewDisplayName("");
-        setNewPassword("");
+        setNewDiscordId("");
         setNewRole(1);
       }
     } catch {
@@ -233,33 +216,38 @@ export default function AdminUsersPage() {
     }
   };
 
-  const handleResetPassword = async (e: React.FormEvent) => {
+  const handleSaveDiscordId = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!resetTarget) return;
-    setSubmittingReset(true);
+    if (!discordTarget) return;
+    setSubmittingDiscord(true);
     setFeedback(null);
 
     try {
-      const res = await fetch(`/api/admin/users/${resetTarget.id}/password`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ new_password: resetPw }),
-      });
+      const res = await fetch(
+        `/api/admin/users/${discordTarget.id}/discord`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            discord_id: discordInput.trim() || null,
+          }),
+        }
+      );
       const data = await res.json();
       if (!res.ok) {
         setFeedback({ type: "error", text: data.error });
       } else {
         setFeedback({
           type: "success",
-          text: `Passwort für ${resetTarget.display_name} zurückgesetzt & aktive Sitzungen beendet.`,
+          text: `Discord-ID für ${discordTarget.display_name} aktualisiert.`,
         });
-        setResetTarget(null);
-        setResetPw("");
+        setDiscordTarget(null);
+        setDiscordInput("");
       }
     } catch {
       setFeedback({ type: "error", text: "Netzwerkfehler." });
     } finally {
-      setSubmittingReset(false);
+      setSubmittingDiscord(false);
     }
   };
 
@@ -281,7 +269,6 @@ export default function AdminUsersPage() {
 
         <button
           onClick={() => {
-            setNewPassword(generateRandomPassword());
             setCreateOpen(true);
           }}
           className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500"
@@ -402,6 +389,11 @@ export default function AdminUsersPage() {
                             </div>
                             <span className="text-xs text-slate-400">
                               @{u.username}
+                              {u.discord_id && (
+                                <span className="ml-2 font-mono text-[11px] text-indigo-300">
+                                  · DC: {u.discord_id}
+                                </span>
+                              )}
                             </span>
                           </div>
                         </div>
@@ -452,14 +444,18 @@ export default function AdminUsersPage() {
                       <td className="px-5 py-3.5 text-right">
                         <div className="inline-flex items-center gap-1.5">
                           <button
-                            title="Passwort zurücksetzen"
+                            title="Discord-ID verknüpfen / ändern"
                             onClick={() => {
-                              setResetTarget(u);
-                              setResetPw(generateRandomPassword());
+                              setDiscordTarget(u);
+                              setDiscordInput(u.discord_id ?? "");
                             }}
-                            className="rounded-lg border border-slate-700/80 bg-slate-800/60 p-2 text-slate-300 transition hover:bg-slate-700 hover:text-white"
+                            className={`rounded-lg border p-2 transition ${
+                              u.discord_id
+                                ? "border-indigo-500/40 bg-indigo-500/15 text-indigo-300 hover:bg-indigo-500/25"
+                                : "border-slate-700/80 bg-slate-800/60 text-slate-400 hover:bg-slate-700 hover:text-white"
+                            }`}
                           >
-                            <KeyRound className="h-4 w-4" />
+                            <Link2 className="h-4 w-4" />
                           </button>
 
                           <button
@@ -582,42 +578,18 @@ export default function AdminUsersPage() {
 
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                    Initiales Passwort (min. 10 Zeichen)
+                    Discord-ID * (für Discord-Login)
                   </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      required
-                      minLength={10}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 font-mono text-xs text-white focus:border-blue-500 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      title="Passwort generieren"
-                      onClick={() => setNewPassword(generateRandomPassword())}
-                      className="rounded-xl border border-slate-700 bg-slate-800 px-3 text-slate-300 hover:bg-slate-700"
-                    >
-                      <Wand2 className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      title="Kopieren"
-                      onClick={() => {
-                        navigator.clipboard.writeText(newPassword);
-                        setCopiedCreate(true);
-                        setTimeout(() => setCopiedCreate(false), 1800);
-                      }}
-                      className="rounded-xl border border-slate-700 bg-slate-800 px-3 text-slate-300 hover:bg-slate-700"
-                    >
-                      {copiedCreate ? (
-                        <Check className="h-4 w-4 text-emerald-400" />
-                      ) : (
-                        <Copy className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
+                  <input
+                    type="text"
+                    required
+                    inputMode="numeric"
+                    pattern="\d{17,22}"
+                    value={newDiscordId}
+                    onChange={(e) => setNewDiscordId(e.target.value)}
+                    placeholder="z. B. 123456789012345678"
+                    className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 font-mono text-xs text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                  />
                 </div>
 
                 <div>
@@ -657,15 +629,15 @@ export default function AdminUsersPage() {
         )}
       </AnimatePresence>
 
-      {/* Reset Password Modal */}
+      {/* Edit Discord-ID Modal */}
       <AnimatePresence>
-        {resetTarget && (
+        {discordTarget && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-            onClick={() => setResetTarget(null)}
+            onClick={() => setDiscordTarget(null)}
           >
             <motion.div
               initial={{ opacity: 0, scale: 0.95, y: 12 }}
@@ -677,77 +649,49 @@ export default function AdminUsersPage() {
               <div className="mb-4 flex items-center justify-between">
                 <div>
                   <h3 className="text-base font-semibold text-white">
-                    Passwort zurücksetzen
+                    Discord-ID verknüpfen
                   </h3>
                   <p className="text-xs text-slate-400">
-                    Für {resetTarget.display_name} (@{resetTarget.username})
+                    Für {discordTarget.display_name} (@{discordTarget.username})
                   </p>
                 </div>
                 <button
-                  onClick={() => setResetTarget(null)}
+                  onClick={() => setDiscordTarget(null)}
                   className="rounded-lg p-1 text-slate-400 hover:bg-slate-800 hover:text-white"
                 >
                   <X className="h-5 w-5" />
                 </button>
               </div>
 
-              <form onSubmit={handleResetPassword} className="space-y-4">
+              <form onSubmit={handleSaveDiscordId} className="space-y-4">
                 <div>
                   <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                    Neues Einmal-Passwort (min. 10 Zeichen)
+                    Discord-ID (17–22 Ziffern, leer lassen zum Entfernen)
                   </label>
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      required
-                      minLength={10}
-                      value={resetPw}
-                      onChange={(e) => setResetPw(e.target.value)}
-                      className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 font-mono text-xs text-white focus:border-blue-500 focus:outline-none"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setResetPw(generateRandomPassword())}
-                      className="rounded-xl border border-slate-700 bg-slate-800 px-3 text-slate-300 hover:bg-slate-700"
-                    >
-                      <Wand2 className="h-4 w-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        navigator.clipboard.writeText(resetPw);
-                        setCopiedReset(true);
-                        setTimeout(() => setCopiedReset(false), 1800);
-                      }}
-                      className="rounded-xl border border-slate-700 bg-slate-800 px-3 text-slate-300 hover:bg-slate-700"
-                    >
-                      {copiedReset ? (
-                        <Check className="h-4 w-4 text-emerald-400" />
-                      ) : (
-                        <Copy className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                  <p className="mt-2 text-xs text-amber-400/90">
-                    Hinweis: Alle aktiven Sitzungen dieses Benutzers werden
-                    sofort beendet.
-                  </p>
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    value={discordInput}
+                    onChange={(e) => setDiscordInput(e.target.value)}
+                    placeholder="z. B. 123456789012345678"
+                    className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 font-mono text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                  />
                 </div>
 
                 <div className="flex justify-end gap-2 pt-2">
                   <button
                     type="button"
-                    onClick={() => setResetTarget(null)}
+                    onClick={() => setDiscordTarget(null)}
                     className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
                   >
                     Abbrechen
                   </button>
                   <button
                     type="submit"
-                    disabled={submittingReset}
-                    className="rounded-xl bg-amber-600 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-500 disabled:opacity-60"
+                    disabled={submittingDiscord}
+                    className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500 disabled:opacity-60"
                   >
-                    {submittingReset ? "Setze zurück..." : "Passwort setzen"}
+                    {submittingDiscord ? "Speichere..." : "Discord-ID speichern"}
                   </button>
                 </div>
               </form>
@@ -755,6 +699,7 @@ export default function AdminUsersPage() {
           </motion.div>
         )}
       </AnimatePresence>
+
     </div>
   );
 }

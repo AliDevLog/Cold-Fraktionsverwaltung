@@ -1,7 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Camera, CheckCircle2, AlertCircle, KeyRound, User } from "lucide-react";
+import {
+  Camera,
+  CheckCircle2,
+  AlertCircle,
+  User,
+  ShieldCheck,
+} from "lucide-react";
 import { useRealtime } from "@/components/RealtimeProvider";
 import { RoleBadge } from "@/components/RoleBadge";
 
@@ -14,15 +20,6 @@ export default function AccountPage() {
     text: string;
   } | null>(null);
   const [savingProfile, setSavingProfile] = useState(false);
-
-  const [currentPassword, setCurrentPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const [passwordMsg, setPasswordMsg] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
-  const [savingPassword, setSavingPassword] = useState(false);
 
   useEffect(() => {
     if (user) {
@@ -60,59 +57,6 @@ export default function AccountPage() {
       setProfileMsg({ type: "error", text: "Netzwerkfehler." });
     } finally {
       setSavingProfile(false);
-    }
-  };
-
-  const handlePasswordSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setPasswordMsg(null);
-
-    if (newPassword.length < 10) {
-      setPasswordMsg({
-        type: "error",
-        text: "Das neue Passwort muss mindestens 10 Zeichen lang sein.",
-      });
-      return;
-    }
-
-    if (newPassword !== confirmPassword) {
-      setPasswordMsg({
-        type: "error",
-        text: "Die neuen Passwörter stimmen nicht überein.",
-      });
-      return;
-    }
-
-    setSavingPassword(true);
-
-    try {
-      const res = await fetch("/api/user/password", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          current_password: currentPassword,
-          new_password: newPassword,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setPasswordMsg({
-          type: "error",
-          text: data.error || "Passwortänderung fehlgeschlagen.",
-        });
-      } else {
-        setCurrentPassword("");
-        setNewPassword("");
-        setConfirmPassword("");
-        setPasswordMsg({
-          type: "success",
-          text: "Passwort geändert. Alle anderen aktiven Sitzungen wurden abgemeldet.",
-        });
-      }
-    } catch {
-      setPasswordMsg({ type: "error", text: "Netzwerkfehler." });
-    } finally {
-      setSavingPassword(false);
     }
   };
 
@@ -199,89 +143,35 @@ export default function AccountPage() {
         </form>
       </div>
 
-      {/* Passwort ändern */}
+      {/* Sicherheit & Discord-Verknüpfung */}
       <div className="rounded-2xl border border-slate-800/80 bg-slate-900/60 p-6 backdrop-blur-sm">
         <div className="mb-6 flex items-center gap-3">
-          <div className="rounded-xl bg-amber-500/15 p-2.5 text-amber-400">
-            <KeyRound className="h-5 w-5" />
+          <div className="rounded-xl bg-emerald-500/15 p-2.5 text-emerald-400">
+            <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
             <h2 className="text-base font-semibold text-white">
-              Passwort ändern
+              Sicherheit &amp; Discord-Login
             </h2>
             <p className="text-xs text-slate-400">
-              Mindestens 10 Zeichen · Beendet alle anderen aktiven Sitzungen
+              Passwortlose Authentifizierung über Discord OAuth2 (PKCE)
             </p>
           </div>
         </div>
 
-        {passwordMsg && (
-          <div
-            className={`mb-4 flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm ${
-              passwordMsg.type === "success"
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
-                : "border-red-500/30 bg-red-500/10 text-red-300"
-            }`}
-          >
-            {passwordMsg.type === "success" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0" />
-            ) : (
-              <AlertCircle className="h-4 w-4 shrink-0" />
-            )}
-            <span>{passwordMsg.text}</span>
-          </div>
-        )}
-
-        <form onSubmit={handlePasswordSubmit} className="space-y-4">
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
-              Aktuelles Passwort
-            </label>
-            <input
-              type="password"
-              required
-              value={currentPassword}
-              onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
-            />
+        <div className="space-y-4 text-sm">
+          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+            <p className="text-xs text-slate-400">Verknüpfte Discord-ID</p>
+            <p className="mt-1 font-mono text-base font-semibold text-indigo-300">
+              {user.discord_id || "Nicht verknüpft (bitte Leitung kontaktieren)"}
+            </p>
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
-              Neues Passwort (min. 10 Zeichen)
-            </label>
-            <input
-              type="password"
-              required
-              minLength={10}
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
-            />
+          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4 text-xs leading-relaxed text-emerald-200/90">
+            Passwort-Logins sind vollständig deaktiviert. Dein Zugang ist
+            ausschließlich über deinen verifizierten Discord-Account geschützt.
           </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-medium text-slate-300">
-              Neues Passwort bestätigen
-            </label>
-            <input
-              type="password"
-              required
-              minLength={10}
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-800 bg-slate-950/70 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={savingPassword}
-            className="rounded-xl bg-amber-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-amber-500 disabled:opacity-60"
-          >
-            {savingPassword ? "Wird geändert..." : "Passwort aktualisieren"}
-          </button>
-        </form>
+        </div>
       </div>
     </div>
   );

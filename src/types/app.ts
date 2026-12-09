@@ -2,6 +2,7 @@ export interface ClientUser {
   id: string;
   username: string;
   display_name: string;
+  discord_id: string | null;
   avatar_url: string | null;
   role_level: number;
   is_active: boolean;
