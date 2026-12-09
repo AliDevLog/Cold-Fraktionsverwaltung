@@ -234,3 +234,37 @@ export const createPollSchema = z.object({
 export const votePollSchema = z.object({
   choice: z.enum(["YES", "NO"]),
 });
+
+export const protocolImageSchema = z
+  .string()
+  .trim()
+  .regex(/^\/uploads\/protocols\/[a-zA-Z0-9-]+\.webp$/, "Ungültiger Bildpfad");
+
+export const protocolTopicEntrySchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  title: z
+    .string()
+    .trim()
+    .min(1, "Jedes Thema benötigt einen Titel")
+    .max(180),
+  description: z.string().trim().max(5000).default(""),
+  assigned_to_id: uuidSchema.nullable().optional(),
+  assigned_to_name: z.string().trim().max(100).nullable().optional(),
+  image_urls: z.array(protocolImageSchema).max(8).default([]),
+  links: z.array(topicLinkSchema).max(10).default([]),
+});
+
+export const createProtocolSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(2, "Protokoll-Titel muss mindestens 2 Zeichen lang sein")
+    .max(180),
+  attendees: z.array(z.string().trim().min(1).max(100)).max(50).default([]),
+  topics: z
+    .array(protocolTopicEntrySchema)
+    .min(1, "Mindestens ein Thema ist erforderlich")
+    .max(30),
+});
+
+export const updateProtocolSchema = createProtocolSchema.partial();

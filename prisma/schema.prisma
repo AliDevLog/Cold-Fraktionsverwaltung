@@ -27,6 +27,7 @@ model User {
   appointments     Appointment[] @relation("AppointmentCreator")
   polls            Poll[]        @relation("PollCreator")
   poll_votes       PollVote[]    @relation("PollVoter")
+  protocols        Protocol[]    @relation("ProtocolCreator")
 
   @@index([role_level])
   @@index([is_active])
@@ -162,4 +163,20 @@ model PollVote {
   @@index([poll_id])
   @@index([user_id])
   @@map("poll_votes")
+}
+
+model Protocol {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  title         String   @db.VarChar(180)
+  attendees     Json
+  topics        Json
+  created_by_id String   @db.VarChar(36)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  created_by User @relation("ProtocolCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "protocols_created_by_id_fkey")
+
+  @@index([created_by_id])
+  @@index([created_at])
+  @@map("protocols")
 }

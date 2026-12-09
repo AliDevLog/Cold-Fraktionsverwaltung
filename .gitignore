@@ -8,5 +8,7 @@ public/uploads/concepts/*
 !public/uploads/concepts/.gitkeep
 public/uploads/topics/*
 !public/uploads/topics/.gitkeep
+public/uploads/protocols/*
+!public/uploads/protocols/.gitkeep
 *.tsbuildinfo
 next-env.d.ts

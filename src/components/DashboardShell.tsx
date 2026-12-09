@@ -11,6 +11,7 @@ import {
   ListChecks,
   CalendarDays,
   Vote,
+  ClipboardList,
   ShieldCheck,
   ScrollText,
   Blocks,
@@ -32,6 +33,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard/topics": "Themen",
   "/dashboard/appointments": "Termine",
   "/dashboard/polls": "Abstimmungen",
+  "/dashboard/protocols": "Protokolle",
   "/dashboard/account": "Mein Account",
   "/dashboard/admin/users": "Benutzerverwaltung",
   "/dashboard/admin/logs": "Audit-Log",
@@ -87,6 +89,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       label: "Abstimmungen",
       href: "/dashboard/polls",
       icon: Vote,
+    },
+    {
+      label: "Protokolle",
+      href: "/dashboard/protocols",
+      icon: ClipboardList,
     },
   ];
 

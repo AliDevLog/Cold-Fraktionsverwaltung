@@ -114,3 +114,24 @@ export interface PollItem {
   created_by: TopicUserRef;
   votes: PollVoteItem[];
 }
+
+export interface ProtocolTopicEntry {
+  id: string;
+  title: string;
+  description: string;
+  assigned_to_id: string | null;
+  assigned_to_name?: string | null;
+  image_urls: string[];
+  links: TopicLinkItem[];
+}
+
+export interface ProtocolItem {
+  id: string;
+  title: string;
+  attendees: string[];
+  topics: ProtocolTopicEntry[];
+  created_by_id: string;
+  created_at: string;
+  updated_at: string;
+  created_by: TopicUserRef;
+}
