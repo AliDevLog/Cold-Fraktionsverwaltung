@@ -20,7 +20,6 @@ import {
   LogOut,
   Menu,
   X,
-  Shield,
 } from "lucide-react";
 import { useRealtime } from "@/components/RealtimeProvider";
 import { RoleBadge } from "@/components/RoleBadge";
@@ -112,8 +111,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col">
       {/* Brand */}
       <div className="flex h-16 items-center gap-3 border-b border-slate-800/80 px-5">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/20">
-          <Shield className="h-5 w-5 text-white" />
+        <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-slate-900 p-0.5 ring-1 ring-slate-700/70">
+          <img
+            src="/img/Cold_Logo.webp"
+            alt="Cold Logo"
+            className="h-full w-full object-contain"
+          />
         </div>
         <div>
           <span className="block text-sm font-bold tracking-tight text-white">

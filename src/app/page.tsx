@@ -3,7 +3,7 @@
 import React, { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
-import { Shield, Lock, User, AlertCircle, Loader2, ArrowRight } from "lucide-react";
+import { Lock, User, AlertCircle, Loader2, ArrowRight } from "lucide-react";
 
 function LoginForm() {
   const router = useRouter();
@@ -75,9 +75,13 @@ function LoginForm() {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.1, duration: 0.3 }}
-              className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 shadow-lg shadow-blue-500/25"
+              className="mb-4 flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-slate-950/60 p-1.5 shadow-lg shadow-blue-500/20 ring-1 ring-slate-700/60"
             >
-              <Shield className="h-7 w-7 text-white" />
+              <img
+                src="/img/Cold_Logo.webp"
+                alt="Cold Fraktionsverwaltung"
+                className="h-full w-full object-contain"
+              />
             </motion.div>
             <h1 className="text-2xl font-bold tracking-tight text-white">
               Fraktionsverwaltung

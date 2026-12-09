@@ -5,6 +5,9 @@ export const metadata: Metadata = {
   title: "Fraktionsverwaltung — Internes Portal",
   description:
     "Hochsicheres internes Portal für die Fraktionsverwaltung mit Echtzeit-Updates",
+  icons: {
+    icon: "/img/Cold_Logo.webp",
+  },
 };
 
 export default function RootLayout({
