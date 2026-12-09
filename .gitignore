@@ -4,5 +4,7 @@ node_modules/
 .env.local
 public/uploads/avatars/*
 !public/uploads/avatars/.gitkeep
+public/uploads/concepts/*
+!public/uploads/concepts/.gitkeep
 *.tsbuildinfo
 next-env.d.ts

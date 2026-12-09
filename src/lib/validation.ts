@@ -57,3 +57,74 @@ export const resetPasswordSchema = z.object({
 export const updateStatusSchema = z.object({
   is_active: z.boolean(),
 });
+
+export const conceptStatusSchema = z.enum([
+  "ACCEPTED",
+  "REJECTED",
+  "WAITLIST",
+]);
+
+const httpUrlSchema = z
+  .string()
+  .trim()
+  .url("Bitte eine gültige URL (inkl. https://) eingeben")
+  .max(512)
+  .refine(
+    (val) => val.startsWith("http://") || val.startsWith("https://"),
+    "URL muss mit http:// oder https:// beginnen"
+  );
+
+const optionalHttpUrlSchema = z
+  .string()
+  .trim()
+  .max(512)
+  .optional()
+  .nullable()
+  .transform((val) => (val && val.length > 0 ? val : null))
+  .refine(
+    (val) => {
+      if (!val) return true;
+      try {
+        const parsed = new URL(val);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    },
+    "Bitte eine gültige URL (inkl. https://) eingeben"
+  );
+
+const optionalConceptFileSchema = z
+  .string()
+  .trim()
+  .max(512)
+  .optional()
+  .nullable()
+  .transform((val) => (val && val.length > 0 ? val : null))
+  .refine(
+    (val) => !val || /^\/uploads\/concepts\/[a-zA-Z0-9-]+\.(pdf|webp)$/.test(val),
+    "Ungültiger Dateipfad"
+  );
+
+export const createConceptSchema = z.object({
+  faction_name: z
+    .string()
+    .trim()
+    .min(2, "Fraktionsname muss mindestens 2 Zeichen lang sein")
+    .max(120, "Fraktionsname darf maximal 120 Zeichen lang sein"),
+  concept_url: optionalHttpUrlSchema,
+  concept_file_url: optionalConceptFileSchema,
+  ticket_url: httpUrlSchema,
+  invited_period: z
+    .string()
+    .trim()
+    .min(1, "Bitte einen Zeitraum angeben")
+    .max(160, "Zeitraum darf maximal 160 Zeichen lang sein"),
+  member_list_url: optionalHttpUrlSchema,
+  member_list_file_url: optionalConceptFileSchema,
+  status: conceptStatusSchema,
+});
+
+export const updateConceptStatusSchema = z.object({
+  status: conceptStatusSchema,
+});

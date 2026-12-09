@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   LayoutDashboard,
   Users,
+  FileText,
   ShieldCheck,
   ScrollText,
   Blocks,
@@ -25,6 +26,7 @@ import { REGISTERED_MODULES } from "@/modules/registry";
 const PAGE_TITLES: Record<string, string> = {
   "/dashboard": "Dashboard-Übersicht",
   "/dashboard/team": "Team-Übersicht",
+  "/dashboard/concepts": "Konzepte",
   "/dashboard/account": "Mein Account",
   "/dashboard/admin/users": "Benutzerverwaltung",
   "/dashboard/admin/logs": "Audit-Log",
@@ -60,6 +62,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       label: "Team-Übersicht",
       href: "/dashboard/team",
       icon: Users,
+    },
+    {
+      label: "Konzepte",
+      href: "/dashboard/concepts",
+      icon: FileText,
     },
   ];
 

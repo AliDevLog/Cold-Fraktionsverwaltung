@@ -20,6 +20,7 @@ model User {
 
   sessions      Session[]
   audit_logs    AuditLog[] @relation("ActorLogs")
+  concepts      Concept[]
 
   @@index([role_level])
   @@index([is_active])
@@ -55,4 +56,26 @@ model AuditLog {
   @@index([target_user_id])
   @@index([created_at])
   @@map("audit_logs")
+}
+
+model Concept {
+  id                   String   @id @default(uuid()) @db.VarChar(36)
+  faction_name         String   @db.VarChar(120)
+  concept_url          String?  @db.VarChar(512)
+  concept_file_url     String?  @db.VarChar(512)
+  ticket_url           String   @db.VarChar(512)
+  invited_period       String   @db.VarChar(160)
+  member_list_url      String?  @db.VarChar(512)
+  member_list_file_url String?  @db.VarChar(512)
+  status               String   @default("WAITLIST") @db.VarChar(24)
+  created_by_id        String   @db.VarChar(36)
+  created_at           DateTime @default(now())
+  updated_at           DateTime @updatedAt
+
+  created_by User @relation(fields: [created_by_id], references: [id], onDelete: Cascade, map: "concepts_created_by_id_fkey")
+
+  @@index([status])
+  @@index([created_by_id])
+  @@index([created_at])
+  @@map("concepts")
 }
