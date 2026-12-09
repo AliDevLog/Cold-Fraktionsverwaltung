@@ -13,6 +13,7 @@ import {
   Vote,
   ClipboardList,
   UserX,
+  Flag,
   ShieldCheck,
   ScrollText,
   Blocks,
@@ -36,6 +37,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard/polls": "Abstimmungen",
   "/dashboard/protocols": "Protokolle",
   "/dashboard/leader-bans": "Leadersperren",
+  "/dashboard/factions": "Fraktionen",
   "/dashboard/account": "Mein Account",
   "/dashboard/admin/users": "Benutzerverwaltung",
   "/dashboard/admin/logs": "Audit-Log",
@@ -101,6 +103,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       label: "Leadersperren",
       href: "/dashboard/leader-bans",
       icon: UserX,
+    },
+    {
+      label: "Fraktionen",
+      href: "/dashboard/factions",
+      icon: Flag,
     },
   ];
 

@@ -313,3 +313,73 @@ export const createLeaderBanSchema = z.object({
 });
 
 export const updateLeaderBanSchema = createLeaderBanSchema.partial();
+
+export const factionTypeSchema = z.enum(["BAD", "NEUTRAL", "STATE"]);
+
+export const factionLogoSchema = z
+  .string()
+  .trim()
+  .max(512)
+  .optional()
+  .nullable()
+  .transform((v) => (v && v.length > 0 ? v : null))
+  .refine(
+    (v) => !v || /^\/uploads\/factions\/[a-zA-Z0-9-]+\.webp$/.test(v),
+    "Ungültiger Logo-Pfad"
+  );
+
+export const factionLeaderSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(1, "Leader-Name darf nicht leer sein")
+    .max(100),
+  rank: z.enum(["Rang 10", "Rang 11", "Rang 12"]).default("Rang 12"),
+});
+
+export const createFactionSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Fraktionsname muss mindestens 2 Zeichen lang sein")
+    .max(120),
+  short_code: z
+    .string()
+    .trim()
+    .min(1, "Kürzel erforderlich")
+    .max(24, "Kürzel darf maximal 24 Zeichen lang sein"),
+  faction_type: factionTypeSchema.default("BAD"),
+  is_active: z.boolean().optional().default(true),
+  logo_url: factionLogoSchema,
+  leaders: z
+    .array(factionLeaderSchema)
+    .min(1, "Mindestens ein Leader ist erforderlich")
+    .max(20),
+  color_hex: z
+    .string()
+    .trim()
+    .regex(/^#[0-9a-fA-F]{6}$/, "Ungültige RGB-Farbe"),
+  color_id: z
+    .string()
+    .trim()
+    .max(32)
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null))
+    .refine(
+      (v) => !v || /^\d+$/.test(v),
+      "Farben-ID darf nur aus Zahlen bestehen"
+    ),
+  radio_freq: z
+    .string()
+    .trim()
+    .min(1, "Fraktionsfunk erforderlich")
+    .max(64),
+  location: z
+    .string()
+    .trim()
+    .min(1, "Fraktionsort erforderlich")
+    .max(180),
+});
+
+export const updateFactionSchema = createFactionSchema.partial();

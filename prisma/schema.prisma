@@ -29,6 +29,7 @@ model User {
   poll_votes       PollVote[]    @relation("PollVoter")
   protocols        Protocol[]    @relation("ProtocolCreator")
   leader_bans      LeaderBan[]   @relation("LeaderBanCreator")
+  factions         Faction[]     @relation("FactionCreator")
 
   @@index([role_level])
   @@index([is_active])
@@ -201,4 +202,29 @@ model LeaderBan {
   @@index([created_by_id])
   @@index([created_at])
   @@map("leader_bans")
+}
+
+model Faction {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  name          String   @db.VarChar(120)
+  short_code    String   @db.VarChar(24)
+  faction_type  String   @default("BAD") @db.VarChar(24)
+  is_active     Boolean  @default(true)
+  logo_url      String?  @db.VarChar(512)
+  leaders       Json
+  color_hex     String   @default("#3b82f6") @db.VarChar(16)
+  color_id      String?  @db.VarChar(32)
+  radio_freq    String   @db.VarChar(64)
+  location      String   @db.VarChar(180)
+  created_by_id String   @db.VarChar(36)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  created_by User @relation("FactionCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "factions_created_by_id_fkey")
+
+  @@index([created_by_id])
+  @@index([name])
+  @@index([faction_type])
+  @@index([is_active])
+  @@map("factions")
 }

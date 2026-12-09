@@ -151,3 +151,28 @@ export interface LeaderBanItem {
   updated_at: string;
   created_by: TopicUserRef;
 }
+
+export type FactionType = "BAD" | "NEUTRAL" | "STATE";
+
+export interface FactionLeaderEntry {
+  name: string;
+  rank: string;
+}
+
+export interface FactionItem {
+  id: string;
+  name: string;
+  short_code: string;
+  faction_type: FactionType;
+  is_active: boolean;
+  logo_url: string | null;
+  leaders: Array<FactionLeaderEntry | string>;
+  color_hex: string;
+  color_id: string | null;
+  radio_freq: string;
+  location: string;
+  created_by_id: string;
+  created_at: string;
+  updated_at: string;
+  created_by: TopicUserRef;
+}
