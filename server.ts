@@ -1,5 +1,7 @@
 import "./src/lib/bootstrap";
 import { createServer } from "http";
+import fs from "fs";
+import path from "path";
 import { parse } from "url";
 import next from "next";
 import { Server as SocketIOServer } from "socket.io";
@@ -40,8 +42,44 @@ app.prepare().then(async () => {
     );
   }
 
+  const uploadsRoot = path.resolve(process.cwd(), "public", "uploads");
+  const mimeTypes: Record<string, string> = {
+    ".webp": "image/webp",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".pdf": "application/pdf",
+    ".svg": "image/svg+xml",
+  };
+
   const httpServer = createServer((req, res) => {
     const parsedUrl = parse(req.url || "/", true);
+    const pathname = parsedUrl.pathname || "/";
+
+    // Serve dynamically uploaded files directly so production mode never 404s
+    if (pathname.startsWith("/uploads/")) {
+      const relPath = decodeURIComponent(pathname.slice("/uploads/".length));
+      const filePath = path.resolve(uploadsRoot, relPath);
+      if (filePath.startsWith(uploadsRoot + path.sep)) {
+        fs.stat(filePath, (err, stat) => {
+          if (err || !stat.isFile()) {
+            res.statusCode = 404;
+            res.end("Not Found");
+            return;
+          }
+          const ext = path.extname(filePath).toLowerCase();
+          res.setHeader(
+            "Content-Type",
+            mimeTypes[ext] || "application/octet-stream"
+          );
+          res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+          res.setHeader("X-Content-Type-Options", "nosniff");
+          fs.createReadStream(filePath).pipe(res);
+        });
+        return;
+      }
+    }
+
     handle(req, res, parsedUrl);
   });
 
