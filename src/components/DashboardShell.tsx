@@ -15,6 +15,7 @@ import {
   UserX,
   Flag,
   Landmark,
+  Gauge,
   ShieldCheck,
   ScrollText,
   Blocks,
@@ -40,6 +41,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard/leader-bans": "Leadersperren",
   "/dashboard/factions": "Fraktionen",
   "/dashboard/credits": "Kredite",
+  "/dashboard/caps": "Individuelle Caps",
   "/dashboard/account": "Mein Account",
   "/dashboard/admin/users": "Benutzerverwaltung",
   "/dashboard/admin/logs": "Audit-Log",
@@ -115,6 +117,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       label: "Kredite",
       href: "/dashboard/credits",
       icon: Landmark,
+    },
+    {
+      label: "Individuelle Caps",
+      href: "/dashboard/caps",
+      icon: Gauge,
     },
   ];
 

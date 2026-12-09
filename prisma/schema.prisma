@@ -221,8 +221,11 @@ model Faction {
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
 
-  created_by User     @relation("FactionCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "factions_created_by_id_fkey")
-  credits    Credit[]
+  created_by  User               @relation("FactionCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "factions_created_by_id_fkey")
+  credits     Credit[]
+  caps        FactionCap[]
+  matrix_rows FactionMatrixCap[] @relation("MatrixRowFaction")
+  matrix_cols FactionMatrixCap[] @relation("MatrixColFaction")
 
   @@index([created_by_id])
   @@index([name])
@@ -267,4 +270,47 @@ model Credit {
   @@index([status])
   @@index([next_due_at])
   @@map("credits")
+}
+
+model FactionCap {
+  id         String   @id @default(uuid()) @db.VarChar(36)
+  category   String   @db.VarChar(32)
+  faction_id String   @db.VarChar(36)
+  factor     Float    @default(1)
+  bad_cap    Int      @default(15)
+  updated_at DateTime @updatedAt
+
+  faction Faction @relation(fields: [faction_id], references: [id], onDelete: Cascade, map: "faction_caps_faction_id_fkey")
+
+  @@unique([category, faction_id])
+  @@index([category])
+  @@index([faction_id])
+  @@map("faction_caps")
+}
+
+model FactionMatrixCap {
+  id             String   @id @default(uuid()) @db.VarChar(36)
+  row_faction_id String   @db.VarChar(36)
+  col_faction_id String   @db.VarChar(36)
+  cap_value      Int      @default(15)
+  updated_at     DateTime @updatedAt
+
+  row_faction Faction @relation("MatrixRowFaction", fields: [row_faction_id], references: [id], onDelete: Cascade, map: "faction_matrix_caps_row_fkey")
+  col_faction Faction @relation("MatrixColFaction", fields: [col_faction_id], references: [id], onDelete: Cascade, map: "faction_matrix_caps_col_fkey")
+
+  @@unique([row_faction_id, col_faction_id])
+  @@index([row_faction_id])
+  @@index([col_faction_id])
+  @@map("faction_matrix_caps")
+}
+
+model CapCategoryConfig {
+  key         String   @id @db.VarChar(32)
+  tab_label   String   @db.VarChar(80)
+  title       String   @db.VarChar(180)
+  description String   @db.VarChar(400)
+  state_label String   @default("LSPD/FIB") @db.VarChar(40)
+  updated_at  DateTime @updatedAt
+
+  @@map("cap_category_configs")
 }

@@ -408,3 +408,26 @@ export const createCreditSchema = z.object({
 export const creditPaymentSchema = z.object({
   payment_amount: z.number().positive("Zahlungsbetrag muss größer als 0 sein").max(1_000_000_000),
 });
+
+export const capCategorySchema = z.enum(["HEIST", "CONVOY", "FIB"]);
+
+export const upsertFactionCapSchema = z.object({
+  category: capCategorySchema,
+  faction_id: uuidSchema,
+  factor: z.number().min(0.1).max(10),
+  bad_cap: z.number().int().min(1).max(200),
+});
+
+export const upsertFactionMatrixCapSchema = z.object({
+  row_faction_id: uuidSchema,
+  col_faction_id: uuidSchema,
+  cap_value: z.number().int().min(1).max(200),
+});
+
+export const updateCapCategorySchema = z.object({
+  key: z.enum(["HEIST", "CONVOY", "FIB", "MATRIX"]),
+  tab_label: z.string().trim().min(1, "Reiter-Name erforderlich").max(80),
+  title: z.string().trim().min(1, "Titel erforderlich").max(180),
+  description: z.string().trim().max(400),
+  state_label: z.string().trim().min(1).max(40).optional().default("LSPD/FIB"),
+});

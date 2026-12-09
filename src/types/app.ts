@@ -219,3 +219,30 @@ export interface CreditItem {
   faction: CreditFactionRef;
   created_by: TopicUserRef;
 }
+
+export type CapCategory = "HEIST" | "CONVOY" | "FIB";
+
+export interface FactionCapEntry {
+  id?: string;
+  category: CapCategory;
+  faction_id: string;
+  factor: number;
+  bad_cap: number;
+}
+
+export interface FactionMatrixCapEntry {
+  id?: string;
+  row_faction_id: string;
+  col_faction_id: string;
+  cap_value: number;
+}
+
+export type CapsTabKey = CapCategory | "MATRIX";
+
+export interface CapCategoryConfigItem {
+  key: CapsTabKey;
+  tab_label: string;
+  title: string;
+  description: string;
+  state_label: string;
+}
