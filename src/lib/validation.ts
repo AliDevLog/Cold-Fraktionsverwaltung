@@ -383,3 +383,28 @@ export const createFactionSchema = z.object({
 });
 
 export const updateFactionSchema = createFactionSchema.partial();
+
+export const creditPresetSchema = z.object({
+  amount: z.number().positive("Betrag muss positiv sein").max(1_000_000_000),
+  interestRate: z.number().min(0).max(500),
+});
+
+export const updateCreditSettingsSchema = z.object({
+  first_payment_weeks: z.number().int().min(1).max(52),
+  recurring_payment_weeks: z.number().int().min(1).max(52),
+  min_rate_percent: z.number().min(1).max(100),
+  extra_credit_interest_step: z.number().min(0).max(100),
+  presets: z.array(creditPresetSchema).min(1).max(10),
+});
+
+export const createCreditSchema = z.object({
+  faction_id: uuidSchema,
+  principal: z.number().positive("Kreditsumme muss größer als 0 sein").max(1_000_000_000),
+  interest_rate: z.number().min(0).max(500),
+  first_payment_weeks: z.number().int().min(1).max(52).optional(),
+  recurring_payment_weeks: z.number().int().min(1).max(52).optional(),
+});
+
+export const creditPaymentSchema = z.object({
+  payment_amount: z.number().positive("Zahlungsbetrag muss größer als 0 sein").max(1_000_000_000),
+});

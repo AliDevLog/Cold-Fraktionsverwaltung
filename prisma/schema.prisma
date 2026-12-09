@@ -30,6 +30,7 @@ model User {
   protocols        Protocol[]    @relation("ProtocolCreator")
   leader_bans      LeaderBan[]   @relation("LeaderBanCreator")
   factions         Faction[]     @relation("FactionCreator")
+  credits          Credit[]      @relation("CreditCreator")
 
   @@index([role_level])
   @@index([is_active])
@@ -220,11 +221,50 @@ model Faction {
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
 
-  created_by User @relation("FactionCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "factions_created_by_id_fkey")
+  created_by User     @relation("FactionCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "factions_created_by_id_fkey")
+  credits    Credit[]
 
   @@index([created_by_id])
   @@index([name])
   @@index([faction_type])
   @@index([is_active])
   @@map("factions")
+}
+
+model CreditSettings {
+  id                         String   @id @default("default") @db.VarChar(32)
+  first_payment_weeks        Int      @default(4)
+  recurring_payment_weeks    Int      @default(2)
+  min_rate_percent           Float    @default(25)
+  extra_credit_interest_step Float    @default(5)
+  presets                    Json
+  updated_at                 DateTime @updatedAt
+
+  @@map("credit_settings")
+}
+
+model Credit {
+  id                      String   @id @default(uuid()) @db.VarChar(36)
+  faction_id              String   @db.VarChar(36)
+  principal               Float
+  interest_rate           Float
+  interest_amount         Float
+  total_debt              Float
+  paid_amount             Float    @default(0)
+  first_payment_weeks     Int      @default(4)
+  recurring_payment_weeks Int      @default(2)
+  next_due_at             DateTime
+  payments_count          Int      @default(0)
+  status                  String   @default("OPEN") @db.VarChar(16)
+  created_by_id           String   @db.VarChar(36)
+  created_at              DateTime @default(now())
+  updated_at              DateTime @updatedAt
+
+  faction    Faction @relation(fields: [faction_id], references: [id], onDelete: Cascade, map: "credits_faction_id_fkey")
+  created_by User    @relation("CreditCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "credits_created_by_id_fkey")
+
+  @@index([faction_id])
+  @@index([status])
+  @@index([next_due_at])
+  @@map("credits")
 }

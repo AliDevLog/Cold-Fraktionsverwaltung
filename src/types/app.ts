@@ -176,3 +176,46 @@ export interface FactionItem {
   updated_at: string;
   created_by: TopicUserRef;
 }
+
+export interface CreditPreset {
+  amount: number;
+  interestRate: number;
+}
+
+export interface CreditSettingsData {
+  id: string;
+  first_payment_weeks: number;
+  recurring_payment_weeks: number;
+  min_rate_percent: number;
+  extra_credit_interest_step: number;
+  presets: CreditPreset[];
+}
+
+export interface CreditFactionRef {
+  id: string;
+  name: string;
+  short_code: string;
+  color_hex: string;
+  faction_type: FactionType;
+  is_active: boolean;
+}
+
+export interface CreditItem {
+  id: string;
+  faction_id: string;
+  principal: number;
+  interest_rate: number;
+  interest_amount: number;
+  total_debt: number;
+  paid_amount: number;
+  first_payment_weeks: number;
+  recurring_payment_weeks: number;
+  next_due_at: string;
+  payments_count: number;
+  status: "OPEN" | "PAID";
+  created_by_id: string;
+  created_at: string;
+  updated_at: string;
+  faction: CreditFactionRef;
+  created_by: TopicUserRef;
+}
