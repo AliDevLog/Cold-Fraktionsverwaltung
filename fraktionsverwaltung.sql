@@ -1,10 +1,3 @@
--- --------------------------------------------------------
--- Host:                         127.0.0.1
--- Server-Version:               13.0.2-MariaDB - MariaDB Server
--- Server-Betriebssystem:        Win64
--- HeidiSQL Version:             12.20.0.7320
--- --------------------------------------------------------
-
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET NAMES utf8 */;
 /*!50503 SET NAMES utf8mb4 */;
@@ -14,13 +7,11 @@
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
+CREATE DATABASE IF NOT EXISTS `cold_fraktionsverwaltung` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */;
+USE `cold_fraktionsverwaltung`;
 
--- Exportiere Datenbank-Struktur für fraktionsverwaltung
-CREATE DATABASE IF NOT EXISTS `fraktionsverwaltung` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci */;
-USE `fraktionsverwaltung`;
-
--- Exportiere Struktur von Tabelle fraktionsverwaltung.appointments
-CREATE TABLE IF NOT EXISTS `appointments` (
+DROP TABLE IF EXISTS `appointments`;
+CREATE TABLE `appointments` (
   `id` varchar(36) NOT NULL,
   `title` varchar(180) NOT NULL,
   `description` text DEFAULT NULL,
@@ -37,7 +28,6 @@ CREATE TABLE IF NOT EXISTS `appointments` (
   CONSTRAINT `appointments_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.appointments: ~7 rows (ungefähr)
 INSERT INTO `appointments` (`id`, `title`, `description`, `starts_at`, `is_global`, `link_url`, `created_by_id`, `created_at`, `updated_at`) VALUES
 	('0dc19bcd-592c-4c5a-83d8-878a5f55060b', 'Konzept: Los Santos Vagos', 'Zeitraum: 10.11.2026 · Ticket: https://discord.com/channels/1384212300118098011/1579651265380487228', '2026-12-10 17:00:00.000', 1, NULL, 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 15:53:27.487', '2026-12-09 15:53:27.487'),
 	('1c5795e2-2eef-44e1-bbd2-4a5acbbc5df6', '1. Kredit-Rate: Los Santos Vagos', 'Gesamtschuld: $3.999.900 · Mindest-Rate (25%): $999.975', '2027-01-06 16:35:55.082', 1, '/dashboard/credits', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 16:35:55.156', '2026-12-09 16:35:55.156'),
@@ -47,8 +37,8 @@ INSERT INTO `appointments` (`id`, `title`, `description`, `starts_at`, `is_globa
 	('7f4f60e7-3678-4c1b-bad9-857a6afbfbd9', '2. Kredit-Rate: Los Santos Vagos', 'Restschuld: $1.000.000', '2026-12-23 16:37:14.160', 1, '/dashboard/credits', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 16:37:14.235', '2026-12-09 16:37:14.235'),
 	('9824694f-e813-4e98-969d-125cef1acc61', '2. Kredit-Rate: Los Santos Vagos', 'Restschuld: $3.749.900', '2026-12-23 16:36:11.619', 1, '/dashboard/credits', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 16:36:11.697', '2026-12-09 16:36:11.697');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.audit_logs
-CREATE TABLE IF NOT EXISTS `audit_logs` (
+DROP TABLE IF EXISTS `audit_logs`;
+CREATE TABLE `audit_logs` (
   `id` varchar(36) NOT NULL,
   `actor_id` varchar(36) NOT NULL,
   `action` varchar(64) NOT NULL,
@@ -63,7 +53,6 @@ CREATE TABLE IF NOT EXISTS `audit_logs` (
   CONSTRAINT `audit_logs_actor_id_fkey` FOREIGN KEY (`actor_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.audit_logs: ~56 rows (ungefähr)
 INSERT INTO `audit_logs` (`id`, `actor_id`, `action`, `target_user_id`, `details`, `created_at`) VALUES
 	('05bc7e2f-13cc-4a34-ae3f-8c2ba4232f02', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', 'APPOINTMENT_UPDATED', NULL, '{"appointment_id":"2c94b98f-4cc4-48bc-8b7d-f5ba401742f1","title":"test","is_global":true}', '2026-12-09 15:47:58.799'),
 	('05f1b4e8-8555-42db-8da4-be82d83c7a71', '23ac3145-8d7b-4bf9-bf97-1d9f32347cae', 'FACTION_UPDATED', NULL, '{"faction_id":"1f31b561-881e-40c1-bf83-770d8561e13b","name":"Los Santos Vagost"}', '2026-12-09 17:19:46.205'),
@@ -122,8 +111,8 @@ INSERT INTO `audit_logs` (`id`, `actor_id`, `action`, `target_user_id`, `details
 	('f3ddba46-a631-4409-97c0-68fc2f0d4752', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', 'FACTION_UPDATED', NULL, '{"faction_id":"1f31b561-881e-40c1-bf83-770d8561e13b","name":"Los Santos Vagost"}', '2026-12-09 16:37:24.078'),
 	('fe6717fd-407b-40b4-abd3-37f9aece569c', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', 'TOPIC_COMPLETED', NULL, '{"topic_id":"a289c376-44cb-489c-8f78-b7bb97b177f1","title":"MD Themen"}', '2026-12-09 15:39:36.151');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.cap_category_configs
-CREATE TABLE IF NOT EXISTS `cap_category_configs` (
+DROP TABLE IF EXISTS `cap_category_configs`;
+CREATE TABLE `cap_category_configs` (
   `key` varchar(32) NOT NULL,
   `tab_label` varchar(80) NOT NULL,
   `title` varchar(180) NOT NULL,
@@ -133,15 +122,14 @@ CREATE TABLE IF NOT EXISTS `cap_category_configs` (
   PRIMARY KEY (`key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.cap_category_configs: ~4 rows (ungefähr)
 INSERT INTO `cap_category_configs` (`key`, `tab_label`, `title`, `description`, `state_label`, `updated_at`) VALUES
 	('CONVOY', 'Mini Waffenkonvoi', 'Mini Waffenkonvoi', 'Faktor-Berechnung für Mini Waffenkonvois', 'LSPD/FIB', '2026-12-09 16:45:26.116'),
 	('FIB', 'Camper, Human Labs (FIB)', 'Camper, Human Labs (FIB)', 'Faktor-Berechnung speziell für FIB-Einsätze', 'FIB', '2026-12-09 16:45:26.168'),
 	('HEIST', 'Juwelier / Staatsbank / Camper / HL', 'Juwelier, Staatsbank, Camper, Human Labs', 'Faktor-Berechnung für Überfälle & Heists', 'LSPD/FIB', '2026-12-09 16:45:25.887'),
 	('MATRIX', 'Badfraktion vs Badfraktion Camper', 'Badfraktion vs Badfraktion Camper — Fraktions Caps', 'Jedes Cap wird ohne Frau berechnet', 'Cap', '2026-12-09 16:45:26.202');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.concepts
-CREATE TABLE IF NOT EXISTS `concepts` (
+DROP TABLE IF EXISTS `concepts`;
+CREATE TABLE `concepts` (
   `id` varchar(36) NOT NULL,
   `faction_name` varchar(120) NOT NULL,
   `concept_url` varchar(512) DEFAULT NULL,
@@ -161,12 +149,11 @@ CREATE TABLE IF NOT EXISTS `concepts` (
   KEY `concepts_created_at_idx` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.concepts: ~1 rows (ungefähr)
 INSERT INTO `concepts` (`id`, `faction_name`, `concept_url`, `concept_file_url`, `ticket_url`, `invited_period`, `scheduled_at`, `member_list_url`, `member_list_file_url`, `status`, `created_by_id`, `created_at`, `updated_at`) VALUES
 	('c63457f0-e10c-4b8e-8675-d54c458af226', 'Los Santos Vagos', 'https://docs.google.com/document/d/1E-_Qm--DkplLZyQf0nVvP-Gx5DKLLtQUA-pRbUs8F1g/edit?tab=t.0', NULL, 'https://discord.com/channels/1384212300118098011/1579651265380487228', '10.11.2026', '2026-12-10 17:00:00.000', NULL, NULL, 'WAITLIST', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 15:27:49.749', '2026-12-09 15:53:26.326');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.credit_settings
-CREATE TABLE IF NOT EXISTS `credit_settings` (
+DROP TABLE IF EXISTS `credit_settings`;
+CREATE TABLE `credit_settings` (
   `id` varchar(32) NOT NULL DEFAULT 'default',
   `first_payment_weeks` int(11) NOT NULL DEFAULT 4,
   `recurring_payment_weeks` int(11) NOT NULL DEFAULT 2,
@@ -177,12 +164,11 @@ CREATE TABLE IF NOT EXISTS `credit_settings` (
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.credit_settings: ~1 rows (ungefähr)
 INSERT INTO `credit_settings` (`id`, `first_payment_weeks`, `recurring_payment_weeks`, `min_rate_percent`, `extra_credit_interest_step`, `presets`, `updated_at`) VALUES
 	('default', 4, 2, 25, 5, '[{"amount":5000000,"interestRate":40},{"amount":3000000,"interestRate":33.33},{"amount":1000000,"interestRate":25}]', '2026-12-09 16:35:30.436');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.credits
-CREATE TABLE IF NOT EXISTS `credits` (
+DROP TABLE IF EXISTS `credits`;
+CREATE TABLE `credits` (
   `id` varchar(36) NOT NULL,
   `faction_id` varchar(36) NOT NULL,
   `principal` double NOT NULL,
@@ -207,12 +193,11 @@ CREATE TABLE IF NOT EXISTS `credits` (
   CONSTRAINT `credits_faction_id_fkey` FOREIGN KEY (`faction_id`) REFERENCES `factions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.credits: ~1 rows (ungefähr)
 INSERT INTO `credits` (`id`, `faction_id`, `principal`, `interest_rate`, `interest_amount`, `total_debt`, `paid_amount`, `first_payment_weeks`, `recurring_payment_weeks`, `next_due_at`, `payments_count`, `status`, `created_by_id`, `created_at`, `updated_at`) VALUES
 	('61529f90-b11f-4932-9fe5-1fc78483186f', '1f31b561-881e-40c1-bf83-770d8561e13b', 1000000, 25, 250000, 1250000, 250000, 4, 2, '2026-12-23 16:37:14.160', 1, 'OPEN', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 16:36:57.576', '2026-12-09 16:37:14.161');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.faction_caps
-CREATE TABLE IF NOT EXISTS `faction_caps` (
+DROP TABLE IF EXISTS `faction_caps`;
+CREATE TABLE `faction_caps` (
   `id` varchar(36) NOT NULL,
   `category` varchar(32) NOT NULL,
   `faction_id` varchar(36) NOT NULL,
@@ -226,12 +211,11 @@ CREATE TABLE IF NOT EXISTS `faction_caps` (
   CONSTRAINT `faction_caps_faction_id_fkey` FOREIGN KEY (`faction_id`) REFERENCES `factions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.faction_caps: ~1 rows (ungefähr)
 INSERT INTO `faction_caps` (`id`, `category`, `faction_id`, `factor`, `bad_cap`, `updated_at`) VALUES
 	('a4217452-07b1-4811-8ba7-bd745e47ffc7', 'HEIST', '1f31b561-881e-40c1-bf83-770d8561e13b', 1.15, 15, '2026-12-09 16:43:02.865');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.faction_matrix_caps
-CREATE TABLE IF NOT EXISTS `faction_matrix_caps` (
+DROP TABLE IF EXISTS `faction_matrix_caps`;
+CREATE TABLE `faction_matrix_caps` (
   `id` varchar(36) NOT NULL,
   `row_faction_id` varchar(36) NOT NULL,
   `col_faction_id` varchar(36) NOT NULL,
@@ -245,10 +229,8 @@ CREATE TABLE IF NOT EXISTS `faction_matrix_caps` (
   CONSTRAINT `faction_matrix_caps_row_fkey` FOREIGN KEY (`row_faction_id`) REFERENCES `factions` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.faction_matrix_caps: ~0 rows (ungefähr)
-
--- Exportiere Struktur von Tabelle fraktionsverwaltung.factions
-CREATE TABLE IF NOT EXISTS `factions` (
+DROP TABLE IF EXISTS `factions`;
+CREATE TABLE `factions` (
   `id` varchar(36) NOT NULL,
   `name` varchar(120) NOT NULL,
   `short_code` varchar(24) NOT NULL,
@@ -269,12 +251,11 @@ CREATE TABLE IF NOT EXISTS `factions` (
   CONSTRAINT `factions_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.factions: ~1 rows (ungefähr)
 INSERT INTO `factions` (`id`, `name`, `short_code`, `faction_type`, `is_active`, `logo_url`, `leaders`, `color_hex`, `color_id`, `radio_freq`, `location`, `created_by_id`, `created_at`, `updated_at`) VALUES
 	('1f31b561-881e-40c1-bf83-770d8561e13b', 'Los Santos Vagos', 'LSV', 'BAD', 1, '/uploads/factions/e5b8f2b5-7f79-4512-b2b0-c483d877b47f.webp', '[{"name":"Ali","rank":"Rang 12"},{"name":"Tammo","rank":"Rang 12"},{"name":"Ary","rank":"Rang 12"}]', '#5674a4', NULL, '3', 'test', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 16:27:25.860', '2026-12-09 17:19:51.419');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.leader_bans
-CREATE TABLE IF NOT EXISTS `leader_bans` (
+DROP TABLE IF EXISTS `leader_bans`;
+CREATE TABLE `leader_bans` (
   `id` varchar(36) NOT NULL,
   `player_name` varchar(120) NOT NULL,
   `discord_tag` varchar(120) NOT NULL,
@@ -293,12 +274,11 @@ CREATE TABLE IF NOT EXISTS `leader_bans` (
   CONSTRAINT `leader_bans_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.leader_bans: ~1 rows (ungefähr)
 INSERT INTO `leader_bans` (`id`, `player_name`, `discord_tag`, `faction`, `duration`, `expires_at`, `reason`, `link_url`, `image_url`, `created_by_id`, `created_at`, `updated_at`) VALUES
 	('3031ba60-485e-4ae0-bccb-06e8f9bb3e7f', 'TestUser', '12312312', 'Los Santos Vagos', 'Permanent', NULL, 'asdasd', NULL, '/uploads/leader-bans/299c691b-1cbc-4a69-bb25-560202b7650d.webp', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 16:16:38.503', '2026-12-09 16:16:56.438');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.poll_votes
-CREATE TABLE IF NOT EXISTS `poll_votes` (
+DROP TABLE IF EXISTS `poll_votes`;
+CREATE TABLE `poll_votes` (
   `id` varchar(36) NOT NULL,
   `poll_id` varchar(36) NOT NULL,
   `user_id` varchar(36) NOT NULL,
@@ -312,12 +292,11 @@ CREATE TABLE IF NOT EXISTS `poll_votes` (
   CONSTRAINT `poll_votes_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.poll_votes: ~1 rows (ungefähr)
 INSERT INTO `poll_votes` (`id`, `poll_id`, `user_id`, `choice`, `created_at`) VALUES
 	('5bea8af2-0083-4c5e-9490-21d03c172c39', '893cf9c2-b023-4e1e-b2be-38e96c8883ec', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', 'YES', '2026-12-09 16:02:32.274');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.polls
-CREATE TABLE IF NOT EXISTS `polls` (
+DROP TABLE IF EXISTS `polls`;
+CREATE TABLE `polls` (
   `id` varchar(36) NOT NULL,
   `title` varchar(180) NOT NULL,
   `description` text DEFAULT NULL,
@@ -331,12 +310,11 @@ CREATE TABLE IF NOT EXISTS `polls` (
   CONSTRAINT `polls_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.polls: ~1 rows (ungefähr)
 INSERT INTO `polls` (`id`, `title`, `description`, `expires_at`, `created_by_id`, `created_at`, `updated_at`) VALUES
 	('893cf9c2-b023-4e1e-b2be-38e96c8883ec', 'test', 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.', NULL, 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 16:02:26.765', '2026-12-09 16:02:26.765');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.protocols
-CREATE TABLE IF NOT EXISTS `protocols` (
+DROP TABLE IF EXISTS `protocols`;
+CREATE TABLE `protocols` (
   `id` varchar(36) NOT NULL,
   `title` varchar(180) NOT NULL,
   `attendees` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`attendees`)),
@@ -350,13 +328,12 @@ CREATE TABLE IF NOT EXISTS `protocols` (
   CONSTRAINT `protocols_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.protocols: ~2 rows (ungefähr)
 INSERT INTO `protocols` (`id`, `title`, `attendees`, `topics`, `created_by_id`, `created_at`, `updated_at`) VALUES
 	('51f7147e-59ee-47e9-b733-4d270b65b5b9', 'test', '["max"]', '[{"id":"b7f4d7ae-d217-48ab-8abc-d3250c472ee9","title":"thema 1","description":"Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At","assigned_to_id":null,"assigned_to_name":null,"image_urls":[],"links":[]},{"id":"f77657c9-7021-467a-a19b-daf4b460d76c","title":"thema 2","description":"Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.","assigned_to_id":"dee8f4dc-877d-43ee-8948-348ba7e0dc54","assigned_to_name":"Ali","image_urls":["/uploads/protocols/648ad15f-d699-462c-9d0c-2d46593f50a8.webp"],"links":[]},{"id":"99d2ec09-846c-429a-af56-d44c52710114","title":"thema 3","description":"**hi wie geht es dir***Text*\\n- test","assigned_to_id":null,"assigned_to_name":null,"image_urls":["/uploads/protocols/19da8718-30b7-4fb6-a3de-6e0999ba724e.webp"],"links":[]}]', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 16:09:35.648', '2026-12-09 16:09:35.648'),
 	('a194a173-4cd0-4a29-8b3d-63ebb66b200f', 'test', '["test"]', '[{"id":"783cc19d-4fee-4738-ab0f-00f9216da8ad","title":"test","description":"test","assigned_to_id":null,"assigned_to_name":null,"image_urls":["/uploads/protocols/f3ef6d6f-2551-477a-af9f-fba7d4200871.webp"],"links":[]}]', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 16:09:49.841', '2026-12-09 16:09:49.841');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.sessions
-CREATE TABLE IF NOT EXISTS `sessions` (
+DROP TABLE IF EXISTS `sessions`;
+CREATE TABLE `sessions` (
   `id` varchar(36) NOT NULL,
   `user_id` varchar(36) NOT NULL,
   `token_hash` varchar(128) NOT NULL,
@@ -369,14 +346,13 @@ CREATE TABLE IF NOT EXISTS `sessions` (
   CONSTRAINT `sessions_user_id_fkey` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.sessions: ~3 rows (ungefähr)
 INSERT INTO `sessions` (`id`, `user_id`, `token_hash`, `user_agent`, `expires_at`) VALUES
 	('52971877-60b2-434f-b752-2430bce27da8', '23ac3145-8d7b-4bf9-bf97-1d9f32347cae', 'c53b9ab7965b01fb1b965a56748c3512d2f1451a2d21bc1b94974a7d2b2f64f9', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0', '2026-12-16 17:19:30.088'),
 	('69e1979d-4a00-4747-9475-a20ca99ef3bf', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', 'b75c32896030f439816eac9bb11d5834d461db1fb6d047d547585d6ef5773ed4', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '2026-12-16 17:00:31.448'),
 	('de2541cc-3ecb-44be-828e-173b329e752c', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '904f9477470ee11e69a0a2cd5aa48ab2b5e01152dd63d90ca0950a0d73279947', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36', '2026-12-16 17:14:32.639');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.topics
-CREATE TABLE IF NOT EXISTS `topics` (
+DROP TABLE IF EXISTS `topics`;
+CREATE TABLE `topics` (
   `id` varchar(36) NOT NULL,
   `title` varchar(180) NOT NULL,
   `description` text NOT NULL,
@@ -400,13 +376,12 @@ CREATE TABLE IF NOT EXISTS `topics` (
   CONSTRAINT `topics_created_by_id_fkey` FOREIGN KEY (`created_by_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.topics: ~2 rows (ungefähr)
 INSERT INTO `topics` (`id`, `title`, `description`, `image_urls`, `links`, `is_completed`, `completed_at`, `assigned_to_id`, `created_by_id`, `completed_by_id`, `created_at`, `updated_at`) VALUES
 	('00b87b64-1875-44e5-b9ae-bdfce58de900', 'test', 'Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet. Lorem ipsum dolor sit amet, consetetur sadipscing elitr, sed diam nonumy eirmod tempor invidunt ut labore et dolore magna aliquyam erat, sed diam voluptua. At vero eos et accusam et justo duo dolores et ea rebum. Stet clita kasd gubergren, no sea takimata sanctus est Lorem ipsum dolor sit amet.  \n\nDuis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat, vel illum dolore eu feugiat nulla facilisis at vero eros et accumsan et iusto odio dignissim qui blandit praesent luptatum zzril delenit augue duis dolore te feugait nulla facilisi. Lorem ipsum dolor sit amet, consectetuer adipiscing elit, sed diam nonummy nibh euismod tincidunt ut laoreet dolore magna aliquam erat volutpat.  \n\nUt wisi enim ad minim veniam, quis nostrud exerci tation ullamcorper suscipit lobortis nisl ut aliquip ex ea commodo consequat. Duis autem vel eum iriure dolor in hendrerit in vulputate velit esse molestie consequat,', '["/uploads/topics/4733bcf9-be61-4f1c-9c09-1b6afcd577b9.webp"]', '[]', 1, '2026-12-09 15:40:56.923', NULL, 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 15:40:27.897', '2026-12-09 15:40:56.925'),
 	('a289c376-44cb-489c-8f78-b7bb97b177f1', 'MD Themen', '- Schönheitsklinik ins MD mit einbinden ( RP ) \n- Einlieferungspunkte nochmal kontrollieren waren zum Ende verbuggt.\n- Frakmedics nur einsetzbar machen wenn keine Medics da sind bzw eine gewisse anzahl an medics - nichts zu tun durch die Frakmedics\n- Klare Regelung zum Aufheben in Fights \n- Fraksperren absitzen im MD ( z.B Aktive Stunden im MD haben müssen um Fsperre abzusitzen ) \n- MD Autos - ab bestimmten Rang ausparken können wenn möglich.', '[]', '[]', 1, '2026-12-09 15:42:17.346', NULL, 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', 'dee8f4dc-877d-43ee-8948-348ba7e0dc54', '2026-12-09 15:39:05.286', '2026-12-09 15:42:17.348');
 
--- Exportiere Struktur von Tabelle fraktionsverwaltung.users
-CREATE TABLE IF NOT EXISTS `users` (
+DROP TABLE IF EXISTS `users`;
+CREATE TABLE `users` (
   `id` varchar(36) NOT NULL,
   `username` varchar(64) NOT NULL,
   `display_name` varchar(100) NOT NULL,
@@ -425,7 +400,6 @@ CREATE TABLE IF NOT EXISTS `users` (
   KEY `users_is_active_idx` (`is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Exportiere Daten aus Tabelle fraktionsverwaltung.users: ~2 rows (ungefähr)
 INSERT INTO `users` (`id`, `username`, `display_name`, `discord_id`, `password_hash`, `avatar_url`, `background_url`, `role_level`, `is_active`, `created_at`, `updated_at`) VALUES
 	('23ac3145-8d7b-4bf9-bf97-1d9f32347cae', 'Ali_Test2', 'Test', '415123690426990602', 'DISCORD_ONLY_b68427b331803a12629297d01471250d8523989036360f8886f8cfcf2c214486', 'https://cdn.discordapp.com/avatars/415123690426990602/841e78c20c3c3484382eead764a85ca4.png?size=256', 'preset:cold-midnight', 2, 1, '2026-12-09 17:19:19.720', '2026-12-09 17:19:29.957'),
 	('dee8f4dc-877d-43ee-8948-348ba7e0dc54', 'leitung', 'Ali', '696196468327055521', '$argon2id$v=19$m=65536,t=3,p=4$pzUI37U1NQoFwqbdLkyvyA$Fn+Sj0qLVW2XSI8heKR2POnFMwEwbhd6EqWlmDpvn2I', '/uploads/avatars/e900f142-ccc3-448b-8c82-11b8ce0e4a48.webp', '/uploads/backgrounds/1373195d-05b1-42af-86cd-e0adf47e90e2.webp', 3, 1, '2026-12-09 15:15:43.259', '2026-12-09 17:15:55.510');
