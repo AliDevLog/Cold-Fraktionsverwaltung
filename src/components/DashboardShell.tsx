@@ -30,6 +30,7 @@ import {
 import { useRealtime } from "@/components/RealtimeProvider";
 import { RoleBadge } from "@/components/RoleBadge";
 import { getPresetById } from "@/lib/backgrounds";
+import { hexToRgba, isDefaultTheme, resolveThemeConfig } from "@/lib/theme";
 import { REGISTERED_MODULES } from "@/modules/registry";
 
 const PAGE_TITLES: Record<string, string> = {
@@ -166,6 +167,17 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     user.background_url && user.background_url.startsWith("/uploads/backgrounds/")
   );
   const presetBg = getPresetById(user.background_url);
+  const theme = resolveThemeConfig(user.theme_config);
+  const hasCustomTheme = !isDefaultTheme(theme);
+
+  const fontStack =
+    theme.fontFamily === "mono"
+      ? "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+      : theme.fontFamily === "serif"
+        ? "Georgia, Cambria, 'Times New Roman', Times, serif"
+        : theme.fontFamily === "modern"
+          ? "'Plus Jakarta Sans', 'Segoe UI', Roboto, sans-serif"
+          : "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
 
   const renderNavGroup = (
     title: string,
@@ -189,12 +201,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               key={item.href}
               href={item.href}
               onClick={() => setMobileMenuOpen(false)}
-              className={`group relative flex items-center gap-3 rounded-xl border px-3 py-2 text-[13px] font-medium transition-all duration-150 ${
+              className={`fv-sidebar-link group relative flex items-center gap-3 rounded-xl border px-3 py-2 text-[13px] font-medium transition-all duration-150 ${
                 active
                   ? accent === "amber"
                     ? "border-amber-500/30 bg-gradient-to-r from-amber-500/20 via-amber-500/10 to-transparent text-amber-200 shadow-sm"
-                    : "border-blue-500/30 bg-gradient-to-r from-blue-600/20 via-indigo-600/10 to-transparent text-white shadow-sm"
-                  : "border-transparent text-slate-400 hover:border-slate-800/80 hover:bg-slate-900/70 hover:text-slate-100"
+                    : "fv-sidebar-link-active border-blue-500/30 bg-gradient-to-r from-blue-600/20 via-indigo-600/10 to-transparent text-white shadow-sm"
+                  : "fv-sidebar-link-inactive border-transparent text-slate-400 hover:border-slate-800/80 hover:bg-slate-900/70 hover:text-slate-100"
               }`}
             >
               {active && (
@@ -331,16 +343,77 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               backgroundSize: "cover",
               backgroundPosition: "center",
               backgroundAttachment: "fixed",
+              fontFamily: fontStack,
             }
           : {
               backgroundImage: presetBg.cssGradient,
               backgroundAttachment: "fixed",
+              fontFamily: fontStack,
             }
       }
-      className="flex min-h-screen bg-[#090d16]"
+      className="fv-themed-app flex min-h-screen bg-[#090d16]"
     >
+      {hasCustomTheme && (
+        <style>{`
+          .fv-themed-app {
+            color: ${theme.textColor};
+            font-family: ${fontStack};
+          }
+          .fv-themed-app .text-white,
+          .fv-themed-app .text-slate-100,
+          .fv-themed-app .text-slate-200,
+          .fv-themed-app .text-slate-300 {
+            color: ${theme.textColor};
+          }
+          .fv-themed-app .text-slate-400,
+          .fv-themed-app .text-slate-500 {
+            color: ${theme.mutedTextColor};
+          }
+          .fv-themed-app .fv-sidebar {
+            background-color: ${hexToRgba(theme.sidebarBg, theme.sidebarOpacity / 100)} !important;
+            border-color: ${hexToRgba(theme.borderColor, 0.85)} !important;
+          }
+          .fv-themed-app .fv-sidebar-link-inactive {
+            color: ${theme.sidebarTextColor} !important;
+          }
+          .fv-themed-app .fv-sidebar-link-active {
+            border-color: ${hexToRgba(theme.accentColor, 0.45)} !important;
+            background-image: linear-gradient(to right, ${hexToRgba(theme.accentColor, 0.25)}, ${hexToRgba(theme.accentColor, 0.08)}, transparent) !important;
+          }
+          .fv-themed-app .fv-topbar {
+            background-color: ${hexToRgba(theme.topbarBg, 0.82)} !important;
+            border-color: ${hexToRgba(theme.borderColor, 0.85)} !important;
+          }
+          .fv-themed-app main [class*="bg-slate-900"],
+          .fv-themed-app main [class*="bg-slate-950"] {
+            background-color: ${hexToRgba(theme.cardBg, 0.78)};
+          }
+          .fv-themed-app main [class*="border-slate-800"],
+          .fv-themed-app main [class*="border-slate-700"] {
+            border-color: ${hexToRgba(theme.borderColor, 0.85)};
+          }
+          .fv-themed-app .bg-blue-600,
+          .fv-themed-app .bg-indigo-600 {
+            background-color: ${theme.accentColor} !important;
+          }
+          .fv-themed-app .text-blue-400,
+          .fv-themed-app .text-blue-300 {
+            color: ${theme.accentColor} !important;
+          }
+          .fv-themed-app .border-blue-500 {
+            border-color: ${theme.accentColor} !important;
+          }
+          ${
+            theme.borderRadius === "sharp"
+              ? `.fv-themed-app .rounded-2xl, .fv-themed-app .rounded-xl { border-radius: 0.375rem !important; }`
+              : theme.borderRadius === "rounded"
+                ? `.fv-themed-app .rounded-2xl { border-radius: 1.5rem !important; } .fv-themed-app .rounded-xl { border-radius: 1rem !important; }`
+                : ""
+          }
+        `}</style>
+      )}
       {/* Fixed Desktop Sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-800/80 bg-slate-950/90 backdrop-blur-xl lg:block">
+      <aside className="fv-sidebar fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-slate-800/80 bg-slate-950/90 backdrop-blur-xl lg:block">
         {renderSidebarContent()}
       </aside>
 
@@ -360,7 +433,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               exit={{ x: -260 }}
               transition={{ type: "spring", damping: 28, stiffness: 300 }}
               onClick={(e) => e.stopPropagation()}
-              className="h-full w-64 border-r border-slate-800 bg-slate-950"
+              className="fv-sidebar h-full w-64 border-r border-slate-800 bg-slate-950"
             >
               <div className="absolute top-4 right-3">
                 <button
@@ -379,7 +452,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex flex-1 flex-col lg:pl-64">
         {/* Topbar */}
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-800/80 bg-slate-950/75 px-4 backdrop-blur-xl sm:px-6">
+        <header className="fv-topbar sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-800/80 bg-slate-950/75 px-4 backdrop-blur-xl sm:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}

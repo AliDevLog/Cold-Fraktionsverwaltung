@@ -11,10 +11,21 @@ import {
   Upload,
   Loader2,
   Check,
+  Palette,
+  RotateCcw,
+  Save,
 } from "lucide-react";
 import { useRealtime } from "@/components/RealtimeProvider";
 import { RoleBadge } from "@/components/RoleBadge";
 import { BACKGROUND_PRESETS, DEFAULT_BACKGROUND_ID } from "@/lib/backgrounds";
+import {
+  DEFAULT_THEME_CONFIG,
+  resolveThemeConfig,
+  THEME_PRESETS,
+  type ThemeBorderRadius,
+  type ThemeFontFamily,
+  type UserThemeConfig,
+} from "@/lib/theme";
 
 export default function AccountPage() {
   const { user, setUser, openAvatarModal } = useRealtime();
@@ -32,11 +43,94 @@ export default function AccountPage() {
   } | null>(null);
   const [savingBg, setSavingBg] = useState(false);
 
+  const [draftTheme, setDraftTheme] = useState<UserThemeConfig>(
+    DEFAULT_THEME_CONFIG
+  );
+  const [savingTheme, setSavingTheme] = useState(false);
+  const [themeMsg, setThemeMsg] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
   useEffect(() => {
     if (user) {
       setDisplayName(user.display_name);
+      setDraftTheme(resolveThemeConfig(user.theme_config));
     }
   }, [user]);
+
+  const updateThemeField = <K extends keyof UserThemeConfig>(
+    key: K,
+    value: UserThemeConfig[K]
+  ) => {
+    const next = { ...draftTheme, [key]: value };
+    setDraftTheme(next);
+    setUser((prev) => (prev ? { ...prev, theme_config: next } : prev));
+  };
+
+  const applyThemePreset = (config: UserThemeConfig) => {
+    setDraftTheme(config);
+    setUser((prev) => (prev ? { ...prev, theme_config: config } : prev));
+  };
+
+  const handleSaveTheme = async () => {
+    setThemeMsg(null);
+    setSavingTheme(true);
+    try {
+      const res = await fetch("/api/user/theme", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ theme_config: draftTheme }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setThemeMsg({
+          type: "error",
+          text: data.error || "Design konnte nicht gespeichert werden.",
+        });
+      } else {
+        setUser(data.user);
+        setThemeMsg({
+          type: "success",
+          text: "Dein individuelles Design wurde gespeichert.",
+        });
+      }
+    } catch {
+      setThemeMsg({ type: "error", text: "Netzwerkfehler." });
+    } finally {
+      setSavingTheme(false);
+    }
+  };
+
+  const handleResetTheme = async () => {
+    setThemeMsg(null);
+    setSavingTheme(true);
+    try {
+      const res = await fetch("/api/user/theme", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reset: true }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setThemeMsg({
+          type: "error",
+          text: data.error || "Zurücksetzen fehlgeschlagen.",
+        });
+      } else {
+        setDraftTheme(DEFAULT_THEME_CONFIG);
+        setUser(data.user);
+        setThemeMsg({
+          type: "success",
+          text: "Design auf Standard zurückgesetzt.",
+        });
+      }
+    } catch {
+      setThemeMsg({ type: "error", text: "Netzwerkfehler." });
+    } finally {
+      setSavingTheme(false);
+    }
+  };
 
   if (!user) return null;
 
@@ -376,6 +470,272 @@ export default function AccountPage() {
               </div>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Design & Farben anpassen */}
+      <div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 backdrop-blur-sm">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/15 text-blue-400">
+              <Palette className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-semibold text-white">
+                Design &amp; Farben selbst gestalten
+              </h2>
+              <p className="text-xs text-slate-400">
+                Passe Schriftfarbe, Sidebar, Topbar, Karten, Akzentfarbe &amp;
+                Schriftart in Echtzeit nach deinem Geschmack an
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2.5">
+            <button
+              type="button"
+              disabled={savingTheme}
+              onClick={handleResetTheme}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-950/80 px-3.5 py-2 text-xs font-medium text-slate-300 transition hover:bg-slate-800 hover:text-white disabled:opacity-50"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Standard
+            </button>
+            <button
+              type="button"
+              disabled={savingTheme}
+              onClick={handleSaveTheme}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-500 disabled:opacity-50"
+            >
+              {savingTheme ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Save className="h-3.5 w-3.5" />
+              )}
+              Design speichern
+            </button>
+          </div>
+        </div>
+
+        {themeMsg && (
+          <div
+            className={`mb-5 flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm ${
+              themeMsg.type === "success"
+                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                : "border-red-500/30 bg-red-500/10 text-red-300"
+            }`}
+          >
+            {themeMsg.type === "success" ? (
+              <CheckCircle2 className="h-4 w-4 shrink-0" />
+            ) : (
+              <AlertCircle className="h-4 w-4 shrink-0" />
+            )}
+            <span>{themeMsg.text}</span>
+          </div>
+        )}
+
+        {/* Fertige Design-Vorlagen */}
+        <div className="mb-6">
+          <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Design-Vorlagen (Vorschau sofort)
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {THEME_PRESETS.map((preset) => {
+              const isSelected =
+                draftTheme.accentColor.toLowerCase() ===
+                  preset.config.accentColor.toLowerCase() &&
+                draftTheme.sidebarBg.toLowerCase() ===
+                  preset.config.sidebarBg.toLowerCase() &&
+                draftTheme.cardBg.toLowerCase() ===
+                  preset.config.cardBg.toLowerCase();
+
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyThemePreset(preset.config)}
+                  className={`flex items-center justify-between rounded-xl border p-3 text-left transition ${
+                    isSelected
+                      ? "border-blue-500 bg-blue-500/10 ring-1 ring-blue-500/40"
+                      : "border-slate-800 bg-slate-950/60 hover:border-slate-700"
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <span className="block truncate text-xs font-semibold text-white">
+                      {preset.label}
+                    </span>
+                    <div className="mt-2 flex items-center gap-1.5">
+                      <span
+                        title="Akzentfarbe"
+                        style={{ backgroundColor: preset.config.accentColor }}
+                        className="h-4 w-4 rounded-full border border-white/20"
+                      />
+                      <span
+                        title="Sidebar"
+                        style={{ backgroundColor: preset.config.sidebarBg }}
+                        className="h-4 w-4 rounded-full border border-white/20"
+                      />
+                      <span
+                        title="Karten"
+                        style={{ backgroundColor: preset.config.cardBg }}
+                        className="h-4 w-4 rounded-full border border-white/20"
+                      />
+                      <span
+                        title="Schrift"
+                        style={{ backgroundColor: preset.config.textColor }}
+                        className="h-4 w-4 rounded-full border border-white/20"
+                      />
+                    </div>
+                  </div>
+                  {isSelected && (
+                    <Check className="h-4 w-4 shrink-0 text-blue-400" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Individuelle Farb-Picker */}
+        <div className="mb-6">
+          <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Eigene Farben anpassen
+          </p>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {(
+              [
+                {
+                  key: "accentColor",
+                  label: "Akzentfarbe (Buttons & Aktiv)",
+                },
+                {
+                  key: "textColor",
+                  label: "Schriftfarbe (Haupttext)",
+                },
+                {
+                  key: "mutedTextColor",
+                  label: "Sekundäre Schriftfarbe",
+                },
+                {
+                  key: "sidebarBg",
+                  label: "Sidebar-Hintergrund",
+                },
+                {
+                  key: "sidebarTextColor",
+                  label: "Sidebar-Schriftfarbe",
+                },
+                {
+                  key: "topbarBg",
+                  label: "Topbar-Hintergrund",
+                },
+                {
+                  key: "cardBg",
+                  label: "Karten- & Box-Hintergrund",
+                },
+                {
+                  key: "borderColor",
+                  label: "Rahmen- & Linienfarbe",
+                },
+              ] as const
+            ).map((item) => (
+              <div
+                key={item.key}
+                className="rounded-xl border border-slate-800 bg-slate-950/60 p-3"
+              >
+                <label className="mb-2 block text-[11px] font-medium text-slate-300">
+                  {item.label}
+                </label>
+                <div className="flex items-center gap-2.5">
+                  <input
+                    type="color"
+                    value={draftTheme[item.key]}
+                    onChange={(e) => updateThemeField(item.key, e.target.value)}
+                    className="h-9 w-11 cursor-pointer rounded-lg border border-slate-700 bg-slate-900 p-0.5"
+                  />
+                  <input
+                    type="text"
+                    value={draftTheme[item.key]}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (/^#[0-9a-fA-F]{0,6}$/.test(v)) {
+                        setDraftTheme((prev) => ({ ...prev, [item.key]: v }));
+                        if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+                          updateThemeField(item.key, v);
+                        }
+                      }
+                    }}
+                    maxLength={7}
+                    className="w-full rounded-lg border border-slate-800 bg-slate-900 px-2.5 py-1.5 font-mono text-xs text-white focus:border-blue-500 focus:outline-none"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Transparenz, Schriftart & Ecken-Stil */}
+        <div className="grid gap-4 sm:grid-cols-3">
+          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+            <div className="mb-2 flex items-center justify-between text-xs">
+              <span className="font-medium text-slate-300">
+                Sidebar-Deckkraft
+              </span>
+              <span className="font-mono text-blue-400">
+                {draftTheme.sidebarOpacity}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={40}
+              max={100}
+              value={draftTheme.sidebarOpacity}
+              onChange={(e) =>
+                updateThemeField("sidebarOpacity", Number(e.target.value))
+              }
+              className="w-full accent-blue-500"
+            />
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+            <label className="mb-2 block text-xs font-medium text-slate-300">
+              Schriftart
+            </label>
+            <select
+              value={draftTheme.fontFamily}
+              onChange={(e) =>
+                updateThemeField(
+                  "fontFamily",
+                  e.target.value as ThemeFontFamily
+                )
+              }
+              className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none"
+            >
+              <option value="inter">Inter (Standard)</option>
+              <option value="modern">Modern Sans</option>
+              <option value="mono">Monospace (Technisch)</option>
+              <option value="serif">Serif (Klassisch)</option>
+            </select>
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+            <label className="mb-2 block text-xs font-medium text-slate-300">
+              Ecken-Stil
+            </label>
+            <select
+              value={draftTheme.borderRadius}
+              onChange={(e) =>
+                updateThemeField(
+                  "borderRadius",
+                  e.target.value as ThemeBorderRadius
+                )
+              }
+              className="w-full rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none"
+            >
+              <option value="sharp">Kompakt / Kantig</option>
+              <option value="medium">Standard</option>
+              <option value="rounded">Sehr weich / Abgerundet</option>
+            </select>
+          </div>
         </div>
       </div>
     </div>

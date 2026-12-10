@@ -15,6 +15,7 @@ model User {
   password_hash String     @db.VarChar(255)
   avatar_url     String?    @default("/default-avatar.svg") @db.VarChar(255)
   background_url String?    @default("preset:cold-midnight") @db.VarChar(255)
+  theme_config   Json?
   role_level     Int        @default(1)
   is_active     Boolean    @default(true)
   created_at    DateTime   @default(now())

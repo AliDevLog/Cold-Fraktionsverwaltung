@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { prisma } from "@/lib/prisma";
 import type { RoleLevel } from "@/lib/roles";
+import { resolveThemeConfig, type UserThemeConfig } from "@/lib/theme";
 
 export const SESSION_COOKIE_NAME = "fv_session";
 export const DISCORD_STATE_COOKIE = "fv_discord_state";
@@ -24,6 +25,7 @@ export interface SafeUser {
   discord_id: string | null;
   avatar_url: string | null;
   background_url: string | null;
+  theme_config: UserThemeConfig | null;
   role_level: number;
   is_active: boolean;
   created_at: Date;
@@ -37,6 +39,7 @@ export const SAFE_USER_SELECT = {
   discord_id: true,
   avatar_url: true,
   background_url: true,
+  theme_config: true,
   role_level: true,
   is_active: true,
   created_at: true,
@@ -50,6 +53,7 @@ export function toSafeUser(user: {
   discord_id?: string | null;
   avatar_url: string | null;
   background_url?: string | null;
+  theme_config?: unknown;
   role_level: number;
   is_active: boolean;
   created_at: Date;
@@ -63,6 +67,7 @@ export function toSafeUser(user: {
     discord_id: user.discord_id ?? null,
     avatar_url: user.avatar_url ?? "/default-avatar.svg",
     background_url: user.background_url ?? "preset:cold-midnight",
+    theme_config: user.theme_config ? resolveThemeConfig(user.theme_config) : null,
     role_level: isMaster ? 3 : user.role_level,
     is_active: isMaster ? true : user.is_active,
     created_at: user.created_at,

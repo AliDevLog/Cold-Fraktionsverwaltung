@@ -483,6 +483,30 @@ export const createFactionEntriesSchema = z.object({
     .max(30, "Maximal 30 Einträge gleichzeitig"),
 });
 
+const hexColorSchema = z
+  .string()
+  .trim()
+  .regex(/^#[0-9a-fA-F]{6}$/, "Ungültiger Hex-Farbcode");
+
+export const updateThemeConfigSchema = z.object({
+  reset: z.boolean().optional(),
+  theme_config: z
+    .object({
+      accentColor: hexColorSchema,
+      textColor: hexColorSchema,
+      mutedTextColor: hexColorSchema,
+      sidebarBg: hexColorSchema,
+      sidebarOpacity: z.number().int().min(40).max(100),
+      sidebarTextColor: hexColorSchema,
+      topbarBg: hexColorSchema,
+      cardBg: hexColorSchema,
+      borderColor: hexColorSchema,
+      fontFamily: z.enum(["inter", "modern", "mono", "serif"]),
+      borderRadius: z.enum(["sharp", "medium", "rounded"]),
+    })
+    .optional(),
+});
+
 export const createFactionStrikeSchema = z.object({
   faction_id: uuidSchema,
   reason: z

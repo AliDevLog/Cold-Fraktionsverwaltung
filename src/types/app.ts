@@ -1,3 +1,5 @@
+import type { UserThemeConfig } from "@/lib/theme";
+
 export interface ClientUser {
   id: string;
   username: string;
@@ -5,6 +7,7 @@ export interface ClientUser {
   discord_id: string | null;
   avatar_url: string | null;
   background_url: string | null;
+  theme_config?: UserThemeConfig | null;
   role_level: number;
   is_active: boolean;
   created_at: string;
