@@ -14,6 +14,7 @@ import {
   ClipboardList,
   UserX,
   Flag,
+  Gavel,
   Landmark,
   Gauge,
   ShieldCheck,
@@ -47,6 +48,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard/admin/users": "Benutzerverwaltung",
   "/dashboard/admin/logs": "Audit-Log",
   "/dashboard/modules/template": "Modul-Vorlage",
+  "/dashboard/modules/sanctions": "Sanktions- & Strike-System",
 };
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
@@ -86,6 +88,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       label: "Fraktionen",
       href: "/dashboard/factions",
       icon: Flag,
+    },
+    {
+      label: "Sanktionen & Strikes",
+      href: "/dashboard/modules/sanctions",
+      icon: Gavel,
     },
     {
       label: "Konzepte",

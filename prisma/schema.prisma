@@ -34,6 +34,8 @@ model User {
   factions         Faction[]     @relation("FactionCreator")
   faction_entries  FactionEntry[] @relation("FactionEntryCreator")
   credits          Credit[]      @relation("CreditCreator")
+  created_strikes  FactionStrike[] @relation("FactionStrikeCreator")
+  revoked_strikes  FactionStrike[] @relation("FactionStrikeRevoker")
 
   @@index([role_level])
   @@index([is_active])
@@ -232,6 +234,7 @@ model Faction {
   entries     FactionEntry[]
   matrix_rows FactionMatrixCap[] @relation("MatrixRowFaction")
   matrix_cols FactionMatrixCap[] @relation("MatrixColFaction")
+  strikes     FactionStrike[]
 
   @@index([created_by_id])
   @@index([name])
@@ -337,4 +340,30 @@ model FactionEntry {
   @@index([created_by_id])
   @@index([created_at])
   @@map("faction_entries")
+}
+
+model FactionStrike {
+  id            String    @id @default(uuid()) @db.VarChar(36)
+  faction_id    String    @db.VarChar(36)
+  reason        String    @db.Text
+  penalty_text  String?   @db.VarChar(255)
+  evidence_url  String?   @db.VarChar(512)
+  issued_at     DateTime  @default(now())
+  expires_at    DateTime
+  revoked_at    DateTime?
+  revoked_by_id String?   @db.VarChar(36)
+  revoke_reason String?   @db.VarChar(255)
+  created_by_id String    @db.VarChar(36)
+  created_at    DateTime  @default(now())
+  updated_at    DateTime  @updatedAt
+
+  faction    Faction @relation(fields: [faction_id], references: [id], onDelete: Cascade, map: "faction_strikes_faction_id_fkey")
+  created_by User    @relation("FactionStrikeCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "faction_strikes_created_by_id_fkey")
+  revoked_by User?   @relation("FactionStrikeRevoker", fields: [revoked_by_id], references: [id], onDelete: SetNull, map: "faction_strikes_revoked_by_id_fkey")
+
+  @@index([faction_id])
+  @@index([expires_at])
+  @@index([revoked_at])
+  @@index([created_by_id])
+  @@map("faction_strikes")
 }

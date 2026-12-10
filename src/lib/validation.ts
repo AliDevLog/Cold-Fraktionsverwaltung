@@ -482,3 +482,42 @@ export const createFactionEntriesSchema = z.object({
     .min(1, "Mindestens ein Eintrag erforderlich")
     .max(30, "Maximal 30 Einträge gleichzeitig"),
 });
+
+export const createFactionStrikeSchema = z.object({
+  faction_id: uuidSchema,
+  reason: z
+    .string()
+    .trim()
+    .min(3, "Begründung muss mindestens 3 Zeichen lang sein")
+    .max(2000, "Begründung darf maximal 2000 Zeichen lang sein"),
+  penalty_text: z
+    .string()
+    .trim()
+    .max(255, "Zusatzsanktion darf maximal 255 Zeichen lang sein")
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  evidence_url: optionalHttpUrlSchema,
+  issued_at: z
+    .string()
+    .datetime({ message: "Ungültiges Ausstellungsdatum" })
+    .optional()
+    .nullable(),
+  create_appointment: z.boolean().optional().default(false),
+  appointment_at: z
+    .string()
+    .datetime({ message: "Ungültiger Gesprächstermin" })
+    .optional()
+    .nullable(),
+});
+
+export const updateFactionStrikeSchema = z.object({
+  action: z.enum(["REVOKE", "RESTORE"]),
+  revoke_reason: z
+    .string()
+    .trim()
+    .max(255, "Aufhebungsgrund darf maximal 255 Zeichen lang sein")
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+});

@@ -268,3 +268,25 @@ export interface FactionEntryItem {
   faction: FactionEntryFactionRef;
   created_by: TopicUserRef;
 }
+
+export interface FactionStrikeItem {
+  id: string;
+  faction_id: string;
+  reason: string;
+  penalty_text: string | null;
+  evidence_url: string | null;
+  issued_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  revoked_by_id: string | null;
+  revoke_reason: string | null;
+  created_by_id: string;
+  created_at: string;
+  updated_at: string;
+  faction: FactionEntryFactionRef & {
+    is_active: boolean;
+    logo_url: string | null;
+  };
+  created_by: TopicUserRef;
+  revoked_by: TopicUserRef | null;
+}
