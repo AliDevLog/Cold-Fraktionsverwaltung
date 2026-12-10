@@ -8,6 +8,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { getSessionFromToken, SESSION_COOKIE_NAME } from "./src/lib/auth";
 import { getOnlineUsersMap } from "./src/lib/socket-server";
 import { ensureInitialAdmin } from "./prisma/seed";
+import { startAppointmentReminderLoop } from "./src/lib/discord-notify";
 
 const dev = process.env.NODE_ENV !== "production";
 const hostname = process.env.HOSTNAME || (dev ? "localhost" : "0.0.0.0");
@@ -163,5 +164,6 @@ app.prepare().then(async () => {
     console.log(
       `> Fraktionsverwaltung läuft auf http://${hostname}:${port} (${dev ? "dev" : "prod"})`
     );
+    startAppointmentReminderLoop();
   });
 });

@@ -54,7 +54,10 @@ export async function PATCH(
           ? { description: data.description }
           : {}),
         ...(data.starts_at !== undefined
-          ? { starts_at: new Date(data.starts_at) }
+          ? {
+              starts_at: new Date(data.starts_at),
+              discord_notified_at: null,
+            }
           : {}),
         ...(data.is_global !== undefined ? { is_global: data.is_global } : {}),
       },

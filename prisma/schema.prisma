@@ -123,18 +123,20 @@ model Appointment {
   id            String   @id @default(uuid()) @db.VarChar(36)
   title         String   @db.VarChar(180)
   description   String?  @db.Text
-  starts_at     DateTime
-  is_global     Boolean  @default(false)
-  link_url      String?  @db.VarChar(512)
-  created_by_id String   @db.VarChar(36)
-  created_at    DateTime @default(now())
-  updated_at    DateTime @updatedAt
+  starts_at           DateTime
+  is_global           Boolean   @default(false)
+  link_url            String?   @db.VarChar(512)
+  discord_notified_at DateTime?
+  created_by_id       String    @db.VarChar(36)
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
 
   created_by User @relation("AppointmentCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "appointments_created_by_id_fkey")
 
   @@index([starts_at])
   @@index([is_global])
   @@index([created_by_id])
+  @@index([discord_notified_at])
   @@map("appointments")
 }
 
