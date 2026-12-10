@@ -139,8 +139,9 @@ export const createConceptSchema = z.object({
   invited_period: z
     .string()
     .trim()
-    .min(1, "Bitte einen Zeitraum angeben")
-    .max(160, "Zeitraum darf maximal 160 Zeichen lang sein"),
+    .max(160, "Zeitraum darf maximal 160 Zeichen lang sein")
+    .optional()
+    .default(""),
   scheduled_at: z
     .string()
     .datetime()
@@ -160,7 +161,7 @@ export const updateConceptSchema = z.object({
   concept_url: optionalHttpUrlSchema,
   concept_file_url: optionalConceptFileSchema,
   ticket_url: httpUrlSchema.optional(),
-  invited_period: z.string().trim().min(1).max(160).optional(),
+  invited_period: z.string().trim().max(160).optional(),
   scheduled_at: z.string().datetime().optional().nullable(),
   member_list_url: optionalHttpUrlSchema,
   member_list_file_url: optionalConceptFileSchema,

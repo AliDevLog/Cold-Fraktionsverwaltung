@@ -115,7 +115,7 @@ export async function PATCH(
     ) {
       await createGlobalCalendarAppointment({
         title: `Konzept: ${updated.faction_name}`,
-        description: `Zeitraum: ${updated.invited_period} · Ticket: ${updated.ticket_url}`,
+        description: `Ticket: ${updated.ticket_url}`,
         startsAt: nextScheduledAt,
         createdById: user.id,
         source: "concepts",

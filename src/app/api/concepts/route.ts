@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
     if (scheduledAtDate) {
       await createGlobalCalendarAppointment({
         title: `Konzept: ${concept.faction_name}`,
-        description: `Zeitraum: ${concept.invited_period} · Ticket: ${concept.ticket_url}`,
+        description: `Ticket: ${concept.ticket_url}`,
         startsAt: scheduledAtDate,
         createdById: user.id,
         source: "concepts",

@@ -208,7 +208,6 @@ function ConceptsContent() {
   const [conceptFileUrl, setConceptFileUrl] = useState<string | null>(null);
   const [conceptFileName, setConceptFileName] = useState<string | null>(null);
   const [ticketUrl, setTicketUrl] = useState("");
-  const [invitedPeriod, setInvitedPeriod] = useState("");
   const [scheduleDate, setScheduleDate] = useState("");
   const [scheduleTime, setScheduleTime] = useState("18:00");
   const [memberListUrl, setMemberListUrl] = useState("");
@@ -302,7 +301,6 @@ function ConceptsContent() {
     setConceptFileUrl(null);
     setConceptFileName(null);
     setTicketUrl("");
-    setInvitedPeriod("");
     setScheduleDate("");
     setScheduleTime("18:00");
     setMemberListUrl("");
@@ -322,7 +320,6 @@ function ConceptsContent() {
       item.concept_file_url ? "Gespeicherte Konzept-Datei" : null
     );
     setTicketUrl(item.ticket_url);
-    setInvitedPeriod(item.invited_period);
     if (item.scheduled_at) {
       const dt = new Date(item.scheduled_at);
       const y = dt.getFullYear();
@@ -376,7 +373,6 @@ function ConceptsContent() {
           concept_url: conceptUrl || null,
           concept_file_url: conceptFileUrl,
           ticket_url: ticketUrl,
-          invited_period: invitedPeriod,
           scheduled_at: scheduledAt,
           member_list_url: memberListUrl || null,
           member_list_file_url: memberListFileUrl,
@@ -431,9 +427,9 @@ function ConceptsContent() {
   };
 
   const filtered = concepts.filter((c) => {
-    const matchesSearch =
-      c.faction_name.toLowerCase().includes(search.toLowerCase()) ||
-      c.invited_period.toLowerCase().includes(search.toLowerCase());
+    const matchesSearch = c.faction_name
+      .toLowerCase()
+      .includes(search.toLowerCase());
     const matchesStatus =
       statusFilter === "all" || c.status === statusFilter;
     return matchesSearch && matchesStatus;
@@ -540,14 +536,6 @@ function ConceptsContent() {
                   </div>
 
                   <div className="mt-4 space-y-2.5 text-xs">
-                    <div className="flex items-center gap-2 text-slate-300">
-                      <Calendar className="h-4 w-4 shrink-0 text-slate-400" />
-                      <span>
-                        <strong className="text-slate-200">Zeitraum:</strong>{" "}
-                        {item.invited_period}
-                      </span>
-                    </div>
-
                     {item.scheduled_at && (
                       <div className="flex items-center gap-2 text-amber-300">
                         <Clock className="h-4 w-4 shrink-0 text-amber-400" />
@@ -812,20 +800,6 @@ function ConceptsContent() {
                         value={ticketUrl}
                         onChange={(e) => setTicketUrl(e.target.value)}
                         placeholder="https://discord.com/channels/..."
-                        className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="mb-1.5 block text-xs font-medium text-slate-300">
-                        Eingeladen für den Zeitraum *
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={invitedPeriod}
-                        onChange={(e) => setInvitedPeriod(e.target.value)}
-                        placeholder="z. B. 10.12.2026 – 17.12.2026"
                         className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
                       />
                     </div>
