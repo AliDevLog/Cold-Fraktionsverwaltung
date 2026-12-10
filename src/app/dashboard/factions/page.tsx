@@ -542,9 +542,11 @@ export default function FactionsPage() {
     if (stateFactions.length > 0) {
       sections.push(
         [
-          "Staats-Fraktionen",
+          "**Staats-Fraktionen**",
           "",
-          ...stateFactions.map((f) => `Name: ${f.name} - Kürzel: ${f.short_code}`),
+          ...stateFactions.map(
+            (f) => `Name: **${f.name}** - Kürzel: **${f.short_code}**`
+          ),
         ].join("\n")
       );
     }
@@ -552,9 +554,11 @@ export default function FactionsPage() {
     if (badFactions.length > 0) {
       sections.push(
         [
-          "Bad-Fraktionen",
+          "**Bad-Fraktionen**",
           "",
-          ...badFactions.map((f) => `Name: ${f.name} - Kürzel: ${f.short_code}`),
+          ...badFactions.map(
+            (f) => `Name: **${f.name}** - Kürzel: **${f.short_code}**`
+          ),
         ].join("\n")
       );
     }
@@ -562,16 +566,16 @@ export default function FactionsPage() {
     if (neutralFactions.length > 0) {
       sections.push(
         [
-          "Neutrale Fraktionen",
+          "**Neutrale Fraktionen**",
           "",
           ...neutralFactions.map(
-            (f) => `Name: ${f.name} - Kürzel: ${f.short_code}`
+            (f) => `Name: **${f.name}** - Kürzel: **${f.short_code}**`
           ),
         ].join("\n")
       );
     }
 
-    const text = sections.join("\n\n");
+    const text = [...sections, "@everyone"].join("\n\n");
     try {
       await navigator.clipboard.writeText(text);
     } catch {
