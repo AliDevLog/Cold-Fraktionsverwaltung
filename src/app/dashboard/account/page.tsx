@@ -277,7 +277,18 @@ export default function AccountPage() {
             </div>
           </div>
 
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500">
+          <label
+            onDragOver={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+            }}
+            onDrop={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              handleUploadBackground(e.dataTransfer.files?.[0]);
+            }}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500"
+          >
             {savingBg ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" />

@@ -712,7 +712,18 @@ export default function TopicsPage() {
                   <label className="mb-1.5 block text-xs font-medium text-slate-300">
                     Bilder hochladen (Optional, max. 8 Bilder)
                   </label>
-                  <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 px-4 py-3 text-xs text-slate-300 transition hover:border-blue-500/60">
+                  <label
+                    onDragOver={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleImageUpload(e.dataTransfer.files);
+                    }}
+                    className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 px-4 py-3 text-xs text-slate-300 transition hover:border-blue-500/60 hover:bg-slate-900"
+                  >
                     {uploadingImg ? (
                       <>
                         <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
@@ -721,7 +732,9 @@ export default function TopicsPage() {
                     ) : (
                       <>
                         <ImageIcon className="h-4 w-4 text-blue-400" />
-                        <span>Bilder auswählen (JPEG, PNG, WebP)</span>
+                        <span>
+                          Bilder hierher ziehen oder auswählen (JPEG, PNG, WebP)
+                        </span>
                       </>
                     )}
                     <input

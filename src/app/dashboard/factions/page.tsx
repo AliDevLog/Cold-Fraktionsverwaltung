@@ -1081,7 +1081,18 @@ export default function FactionsPage() {
                       </button>
                     </div>
                   ) : (
-                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 px-4 py-2.5 text-xs text-slate-300 transition hover:border-blue-500/60">
+                    <label
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        handleLogoUpload(e.dataTransfer.files?.[0]);
+                      }}
+                      className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 px-4 py-2.5 text-xs text-slate-300 transition hover:border-blue-500/60 hover:bg-slate-900"
+                    >
                       {uploadingLogo ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
@@ -1090,7 +1101,9 @@ export default function FactionsPage() {
                       ) : (
                         <>
                           <ImageIcon className="h-4 w-4 text-blue-400" />
-                          <span>Logo hochladen (PNG, JPEG, WebP)</span>
+                          <span>
+                            Logo hierher ziehen oder hochladen (PNG, JPEG, WebP)
+                          </span>
                         </>
                       )}
                       <input

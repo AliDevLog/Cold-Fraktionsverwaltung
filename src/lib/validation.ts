@@ -123,7 +123,7 @@ const optionalConceptFileSchema = z
   .nullable()
   .transform((val) => (val && val.length > 0 ? val : null))
   .refine(
-    (val) => !val || /^\/uploads\/concepts\/[a-zA-Z0-9-]+\.(pdf|webp)$/.test(val),
+    (val) => !val || /^\/uploads\/concepts\/[a-zA-Z0-9-]+\.(pdf|webp|html)$/.test(val),
     "Ungültiger Dateipfad"
   );
 

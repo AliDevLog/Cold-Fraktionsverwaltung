@@ -8,9 +8,30 @@ import { handleApiError, requireRole } from "@/lib/auth";
 const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
 const UPLOAD_DIR = path.join(process.cwd(), "public", "uploads", "concepts");
 
-type DetectedType = "pdf" | "image";
+type DetectedType = "pdf" | "image" | "html";
 
-function detectFileType(buffer: Buffer): DetectedType | null {
+function isLikelyHtml(buffer: Buffer, file: File): boolean {
+  const lowerName = file.name.toLowerCase();
+  const hasHtmlMeta =
+    file.type === "text/html" ||
+    lowerName.endsWith(".html") ||
+    lowerName.endsWith(".htm");
+  if (!hasHtmlMeta) return false;
+  // Reject binary files disguised with .html extension
+  if (buffer.includes(0x00)) return false;
+  const text = buffer.toString("utf8").replace(/^\uFEFF/, "").trimStart();
+  const lower = text.slice(0, 512).toLowerCase();
+  return (
+    lower.startsWith("<!doctype html") ||
+    lower.startsWith("<html") ||
+    lower.includes("<html") ||
+    lower.includes("<body") ||
+    lower.includes("<head") ||
+    lower.startsWith("<")
+  );
+}
+
+function detectFileType(buffer: Buffer, file: File): DetectedType | null {
   if (buffer.length < 12) return null;
 
   // PDF: %PDF-
@@ -51,6 +72,10 @@ function detectFileType(buffer: Buffer): DetectedType | null {
     return "image";
   }
 
+  if (isLikelyHtml(buffer, file)) {
+    return "html";
+  }
+
   return null;
 }
 
@@ -75,13 +100,13 @@ export async function POST(req: NextRequest) {
     }
 
     const inputBuffer = Buffer.from(await file.arrayBuffer());
-    const detected = detectFileType(inputBuffer);
+    const detected = detectFileType(inputBuffer, file);
 
     if (!detected) {
       return NextResponse.json(
         {
           error:
-            "Ungültiges Dateiformat. Erlaubt sind ausschließlich PDF, JPEG, PNG und WebP.",
+            "Ungültiges Dateiformat. Erlaubt sind ausschließlich PDF, HTML, JPEG, PNG und WebP.",
         },
         { status: 400 }
       );
@@ -94,6 +119,9 @@ export async function POST(req: NextRequest) {
 
     if (detected === "pdf") {
       filename = `${id}.pdf`;
+      await fs.writeFile(path.join(UPLOAD_DIR, filename), inputBuffer);
+    } else if (detected === "html") {
+      filename = `${id}.html`;
       await fs.writeFile(path.join(UPLOAD_DIR, filename), inputBuffer);
     } else {
       const processed = await sharp(inputBuffer)

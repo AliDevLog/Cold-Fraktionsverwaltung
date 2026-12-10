@@ -50,6 +50,8 @@ app.prepare().then(async () => {
     ".jpeg": "image/jpeg",
     ".pdf": "application/pdf",
     ".svg": "image/svg+xml",
+    ".html": "text/html; charset=utf-8",
+    ".htm": "text/html; charset=utf-8",
   };
 
   const httpServer = createServer((req, res) => {
@@ -74,6 +76,12 @@ app.prepare().then(async () => {
           );
           res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
           res.setHeader("X-Content-Type-Options", "nosniff");
+          if (ext === ".html" || ext === ".htm") {
+            res.setHeader(
+              "Content-Security-Policy",
+              "default-src 'self' data: https: 'unsafe-inline'; script-src 'none'; object-src 'none';"
+            );
+          }
           fs.createReadStream(filePath).pipe(res);
         });
         return;

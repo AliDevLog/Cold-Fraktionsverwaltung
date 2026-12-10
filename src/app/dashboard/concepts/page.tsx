@@ -72,6 +72,7 @@ function FileUploadField({
   onError: (msg: string) => void;
 }) {
   const [uploading, setUploading] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -109,7 +110,7 @@ function FileUploadField({
       {fileUrl ? (
         <div className="flex items-center justify-between rounded-xl border border-blue-500/30 bg-blue-500/10 px-3.5 py-2.5 text-xs text-blue-200">
           <div className="flex items-center gap-2 truncate">
-            {fileUrl.endsWith(".pdf") ? (
+            {fileUrl.endsWith(".pdf") || fileUrl.endsWith(".html") ? (
               <FileText className="h-4 w-4 shrink-0 text-blue-400" />
             ) : (
               <ImageIcon className="h-4 w-4 shrink-0 text-blue-400" />
@@ -126,7 +127,34 @@ function FileUploadField({
           </button>
         </div>
       ) : (
-        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-700 bg-slate-950/60 px-4 py-3 text-xs text-slate-300 transition hover:border-blue-500/60 hover:bg-slate-900">
+        <label
+          onDragEnter={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setDragging(true);
+          }}
+          onDragOver={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!dragging) setDragging(true);
+          }}
+          onDragLeave={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setDragging(false);
+          }}
+          onDrop={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setDragging(false);
+            handleFile(e.dataTransfer.files?.[0]);
+          }}
+          className={`flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed px-4 py-3 text-xs transition ${
+            dragging
+              ? "border-blue-400 bg-blue-500/15 text-blue-200"
+              : "border-slate-700 bg-slate-950/60 text-slate-300 hover:border-blue-500/60 hover:bg-slate-900"
+          }`}
+        >
           {uploading ? (
             <>
               <Loader2 className="h-4 w-4 animate-spin text-blue-400" />
@@ -135,12 +163,14 @@ function FileUploadField({
           ) : (
             <>
               <Upload className="h-4 w-4 text-blue-400" />
-              <span>PDF oder Foto hochladen (max. 10 MB)</span>
+              <span>
+                PDF, HTML oder Foto hierher ziehen oder klicken (max. 10 MB)
+              </span>
             </>
           )}
           <input
             type="file"
-            accept=".pdf,application/pdf,image/jpeg,image/png,image/webp"
+            accept=".pdf,application/pdf,.html,.htm,text/html,image/jpeg,image/png,image/webp"
             className="hidden"
             disabled={uploading}
             onChange={(e) => {
@@ -556,7 +586,8 @@ function ConceptsContent() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-1.5 font-medium text-sky-300 transition hover:bg-slate-800"
                         >
-                          {item.concept_file_url.endsWith(".pdf") ? (
+                          {item.concept_file_url.endsWith(".pdf") ||
+                          item.concept_file_url.endsWith(".html") ? (
                             <FileText className="h-3.5 w-3.5" />
                           ) : (
                             <ImageIcon className="h-3.5 w-3.5" />
@@ -597,7 +628,8 @@ function ConceptsContent() {
                           rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700/80 bg-slate-900/70 px-3 py-1.5 font-medium text-teal-300 transition hover:bg-slate-800"
                         >
-                          {item.member_list_file_url.endsWith(".pdf") ? (
+                          {item.member_list_file_url.endsWith(".pdf") ||
+                          item.member_list_file_url.endsWith(".html") ? (
                             <FileText className="h-3.5 w-3.5" />
                           ) : (
                             <ImageIcon className="h-3.5 w-3.5" />

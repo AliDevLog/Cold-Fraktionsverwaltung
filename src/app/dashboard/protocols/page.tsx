@@ -1001,7 +1001,21 @@ export default function ProtocolsPage() {
 
                         {/* Fotos hochladen */}
                         <div className="flex flex-wrap items-center gap-3">
-                          <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:border-blue-500/50">
+                          <label
+                            onDragOver={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }}
+                            onDrop={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handleTopicImageUpload(
+                                topic.id,
+                                e.dataTransfer.files
+                              );
+                            }}
+                            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-dashed border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 hover:border-blue-500/50"
+                          >
                             {uploadingTopicId === topic.id ? (
                               <>
                                 <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-400" />
@@ -1010,7 +1024,7 @@ export default function ProtocolsPage() {
                             ) : (
                               <>
                                 <ImageIcon className="h-3.5 w-3.5 text-blue-400" />
-                                <span>Fotos hochladen</span>
+                                <span>Fotos hochladen / reinziehen</span>
                               </>
                             )}
                             <input
