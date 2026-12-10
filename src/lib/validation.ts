@@ -521,3 +521,17 @@ export const updateFactionStrikeSchema = z.object({
     .nullable()
     .transform((v) => (v && v.length > 0 ? v : null)),
 });
+
+export const updateFactionProtectionSchema = z.object({
+  faction_id: uuidSchema,
+  build_protection_until: z
+    .string()
+    .datetime({ message: "Ungültiges Datum für Aufbauschutz" })
+    .nullable()
+    .optional(),
+  camper_protection_until: z
+    .string()
+    .datetime({ message: "Ungültiges Datum für Camperschutz" })
+    .nullable()
+    .optional(),
+});

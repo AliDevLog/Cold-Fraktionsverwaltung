@@ -42,6 +42,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard/protocols": "Protokolle",
   "/dashboard/leader-bans": "Leadersperren",
   "/dashboard/factions": "Fraktionen",
+  "/dashboard/protection": "Fraktionsaufbauschutz",
   "/dashboard/credits": "Kredite",
   "/dashboard/caps": "Individuelle Caps",
   "/dashboard/account": "Mein Account",
@@ -93,6 +94,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       label: "Sanktionen & Strikes",
       href: "/dashboard/modules/sanctions",
       icon: Gavel,
+    },
+    {
+      label: "Fraktionsaufbauschutz",
+      href: "/dashboard/protection",
+      icon: ShieldCheck,
     },
     {
       label: "Konzepte",

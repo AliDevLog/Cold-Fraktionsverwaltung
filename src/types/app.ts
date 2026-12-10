@@ -290,3 +290,15 @@ export interface FactionStrikeItem {
   created_by: TopicUserRef;
   revoked_by: TopicUserRef | null;
 }
+
+export interface FactionProtectionItem {
+  id: string;
+  name: string;
+  short_code: string;
+  faction_type: FactionType;
+  is_active: boolean;
+  color_hex: string;
+  logo_url: string | null;
+  build_protection_until: string | null;
+  camper_protection_until: string | null;
+}

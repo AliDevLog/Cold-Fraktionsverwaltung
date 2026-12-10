@@ -222,9 +222,11 @@ model Faction {
   leaders       Json
   color_hex     String   @default("#3b82f6") @db.VarChar(16)
   color_id      String?  @db.VarChar(32)
-  radio_freq    String   @db.VarChar(64)
-  location      String   @db.VarChar(180)
-  created_by_id String   @db.VarChar(36)
+  radio_freq              String    @db.VarChar(64)
+  location                String    @db.VarChar(180)
+  build_protection_until  DateTime?
+  camper_protection_until DateTime?
+  created_by_id           String    @db.VarChar(36)
   created_at    DateTime @default(now())
   updated_at    DateTime @updatedAt
 
