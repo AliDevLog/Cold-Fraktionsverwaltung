@@ -1077,7 +1077,7 @@ export default function CapsPage() {
                     maxLength={400}
                     value={catDescription}
                     onChange={(e) => setCatDescription(e.target.value)}
-                    className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
+                    className="min-h-[80px] w-full resize-y rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"
                   />
                 </div>
 

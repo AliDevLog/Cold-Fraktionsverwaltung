@@ -1538,8 +1538,8 @@ export default function FactionsPage() {
                         <label className="mb-1 block text-[11px] text-slate-400">
                           Beschreibung / Notiz (optional)
                         </label>
-                        <input
-                          type="text"
+                        <textarea
+                          rows={2}
                           maxLength={500}
                           value={row.description}
                           onChange={(e) =>
@@ -1552,7 +1552,7 @@ export default function FactionsPage() {
                             )
                           }
                           placeholder="z. B. 2x Frauen-Slot freigeschaltet / Lager Stufe 2"
-                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                          className="min-h-[60px] w-full resize-y rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
                         />
                       </div>
                     </div>

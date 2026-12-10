@@ -995,7 +995,7 @@ export default function ProtocolsPage() {
                               })
                             }
                             placeholder="Notizen, Ergebnisse, Aufgaben..."
-                            className="w-full rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
+                            className="min-h-[96px] w-full resize-y rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-blue-500 focus:outline-none"
                           />
                         </div>
 
