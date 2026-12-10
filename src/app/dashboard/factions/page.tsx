@@ -19,6 +19,8 @@ import {
   Loader2,
   Receipt,
   Clock,
+  Copy,
+  Check,
 } from "lucide-react";
 import { useRealtime } from "@/components/RealtimeProvider";
 import type {
@@ -523,6 +525,67 @@ export default function FactionsPage() {
     [filteredEntries]
   );
 
+  const [copiedShortCodes, setCopiedShortCodes] = useState(false);
+
+  const handleCopyShortCodes = async () => {
+    const activeFactions = factions.filter((f) => f.is_active);
+    const stateFactions = activeFactions.filter(
+      (f) => f.faction_type === "STATE"
+    );
+    const badFactions = activeFactions.filter((f) => f.faction_type === "BAD");
+    const neutralFactions = activeFactions.filter(
+      (f) => f.faction_type === "NEUTRAL"
+    );
+
+    const sections: string[] = [];
+
+    if (stateFactions.length > 0) {
+      sections.push(
+        [
+          "Staats-Fraktionen",
+          "",
+          ...stateFactions.map((f) => `Name: ${f.name} - Kürzel: ${f.short_code}`),
+        ].join("\n")
+      );
+    }
+
+    if (badFactions.length > 0) {
+      sections.push(
+        [
+          "Bad-Fraktionen",
+          "",
+          ...badFactions.map((f) => `Name: ${f.name} - Kürzel: ${f.short_code}`),
+        ].join("\n")
+      );
+    }
+
+    if (neutralFactions.length > 0) {
+      sections.push(
+        [
+          "Neutrale Fraktionen",
+          "",
+          ...neutralFactions.map(
+            (f) => `Name: ${f.name} - Kürzel: ${f.short_code}`
+          ),
+        ].join("\n")
+      );
+    }
+
+    const text = sections.join("\n\n");
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+    }
+    setCopiedShortCodes(true);
+    setTimeout(() => setCopiedShortCodes(false), 2500);
+  };
+
   const tabs: Array<{ key: TabFilter; label: string; count: number }> = [
     { key: "ALL", label: "Alle Fraktionen", count: counts.ALL },
     { key: "BAD", label: "Bad Fraktion", count: counts.BAD },
@@ -546,16 +609,41 @@ export default function FactionsPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            resetModal();
-            setModalOpen(true);
-          }}
-          className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500"
-        >
-          <Plus className="h-4 w-4" />
-          Fraktion hinzufügen
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleCopyShortCodes}
+            disabled={counts.ALL === 0}
+            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-sm font-semibold transition disabled:opacity-50 ${
+              copiedShortCodes
+                ? "border-emerald-500/40 bg-emerald-600/20 text-emerald-300"
+                : "border-slate-700 bg-slate-900/80 text-slate-200 hover:border-slate-600 hover:bg-slate-800"
+            }`}
+          >
+            {copiedShortCodes ? (
+              <>
+                <Check className="h-4 w-4" />
+                Kürzel kopiert!
+              </>
+            ) : (
+              <>
+                <Copy className="h-4 w-4" />
+                Kürzel kopieren
+              </>
+            )}
+          </button>
+
+          <button
+            onClick={() => {
+              resetModal();
+              setModalOpen(true);
+            }}
+            className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:bg-blue-500"
+          >
+            <Plus className="h-4 w-4" />
+            Fraktion hinzufügen
+          </button>
+        </div>
       </div>
 
       {/* Category & Archive Tabs */}
