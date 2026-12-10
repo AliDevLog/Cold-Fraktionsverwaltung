@@ -32,6 +32,7 @@ model User {
   protocols        Protocol[]    @relation("ProtocolCreator")
   leader_bans      LeaderBan[]   @relation("LeaderBanCreator")
   factions         Faction[]     @relation("FactionCreator")
+  faction_entries  FactionEntry[] @relation("FactionEntryCreator")
   credits          Credit[]      @relation("CreditCreator")
 
   @@index([role_level])
@@ -226,6 +227,7 @@ model Faction {
   created_by  User               @relation("FactionCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "factions_created_by_id_fkey")
   credits     Credit[]
   caps        FactionCap[]
+  entries     FactionEntry[]
   matrix_rows FactionMatrixCap[] @relation("MatrixRowFaction")
   matrix_cols FactionMatrixCap[] @relation("MatrixColFaction")
 
@@ -315,4 +317,22 @@ model CapCategoryConfig {
   updated_at  DateTime @updatedAt
 
   @@map("cap_category_configs")
+}
+
+model FactionEntry {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  faction_id    String   @db.VarChar(36)
+  category      String   @db.VarChar(80)
+  description   String?  @db.VarChar(500)
+  amount        Float    @default(0)
+  created_by_id String   @db.VarChar(36)
+  created_at    DateTime @default(now())
+
+  faction    Faction @relation(fields: [faction_id], references: [id], onDelete: Cascade, map: "faction_entries_faction_id_fkey")
+  created_by User    @relation("FactionEntryCreator", fields: [created_by_id], references: [id], onDelete: Cascade, map: "faction_entries_created_by_id_fkey")
+
+  @@index([faction_id])
+  @@index([created_by_id])
+  @@index([created_at])
+  @@map("faction_entries")
 }

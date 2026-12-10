@@ -452,3 +452,31 @@ export const updateCapCategorySchema = z.object({
   description: z.string().trim().max(400),
   state_label: z.string().trim().min(1).max(40).optional().default("LSPD/FIB"),
 });
+
+export const factionEntryItemSchema = z.object({
+  category: z
+    .string()
+    .trim()
+    .min(1, "Kategorie erforderlich")
+    .max(80, "Kategorie maximal 80 Zeichen"),
+  description: z
+    .string()
+    .trim()
+    .max(500, "Beschreibung maximal 500 Zeichen")
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v : null)),
+  amount: z
+    .number()
+    .min(0, "Summe darf nicht negativ sein")
+    .max(1_000_000_000)
+    .default(0),
+});
+
+export const createFactionEntriesSchema = z.object({
+  faction_id: uuidSchema,
+  entries: z
+    .array(factionEntryItemSchema)
+    .min(1, "Mindestens ein Eintrag erforderlich")
+    .max(30, "Maximal 30 Einträge gleichzeitig"),
+});

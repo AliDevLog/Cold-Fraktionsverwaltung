@@ -17,13 +17,40 @@ import {
   ArchiveRestore,
   Image as ImageIcon,
   Loader2,
+  Receipt,
+  Clock,
 } from "lucide-react";
 import { useRealtime } from "@/components/RealtimeProvider";
 import type {
+  FactionEntryItem,
   FactionItem,
   FactionLeaderEntry,
   FactionType,
 } from "@/types/app";
+
+const ENTRY_CATEGORY_PRESETS = [
+  "Frauen Slots",
+  "Fraktionslager",
+  "Leaderfahrzeug",
+  "Sonstiges",
+  "Eigene Kategorie",
+] as const;
+
+interface DraftEntryRow {
+  category: string;
+  customCategory: string;
+  description: string;
+  amount: string;
+}
+
+function formatMoney(val: number): string {
+  return (
+    new Intl.NumberFormat("de-DE", {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(val || 0) + " $"
+  );
+}
 
 function normalizeLeader(entry: FactionLeaderEntry | string): FactionLeaderEntry {
   if (typeof entry === "string") {
@@ -32,7 +59,7 @@ function normalizeLeader(entry: FactionLeaderEntry | string): FactionLeaderEntry
   return { name: entry.name ?? "", rank: entry.rank || "Rang 12" };
 }
 
-type TabFilter = "ALL" | FactionType | "ARCHIVE";
+type TabFilter = "ALL" | FactionType | "ARCHIVE" | "ENTRIES";
 
 const FACTION_TYPE_META: Record<
   FactionType,
@@ -75,10 +102,27 @@ function rgbToHex(r: number, g: number, b: number): string {
 export default function FactionsPage() {
   const { socket } = useRealtime();
   const [factions, setFactions] = useState<FactionItem[]>([]);
+  const [entries, setEntries] = useState<FactionEntryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [activeTab, setActiveTab] = useState<TabFilter>("ALL");
+  const [entriesFactionFilter, setEntriesFactionFilter] = useState("ALL");
+  const [entriesCategoryFilter, setEntriesCategoryFilter] = useState("ALL");
   const [error, setError] = useState<string | null>(null);
+
+  // Entry Modal state
+  const [entryModalOpen, setEntryModalOpen] = useState(false);
+  const [entryFactionId, setEntryFactionId] = useState("");
+  const [entryRows, setEntryRows] = useState<DraftEntryRow[]>([
+    {
+      category: "Frauen Slots",
+      customCategory: "",
+      description: "",
+      amount: "",
+    },
+  ]);
+  const [entrySubmitting, setEntrySubmitting] = useState(false);
+  const [entryError, setEntryError] = useState<string | null>(null);
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
@@ -101,10 +145,17 @@ export default function FactionsPage() {
   const [modalError, setModalError] = useState<string | null>(null);
 
   const loadFactions = useCallback(async () => {
-    const res = await fetch("/api/factions", { cache: "no-store" });
-    if (res.ok) {
-      const data = await res.json();
+    const [fRes, eRes] = await Promise.all([
+      fetch("/api/factions", { cache: "no-store" }),
+      fetch("/api/factions/entries", { cache: "no-store" }),
+    ]);
+    if (fRes.ok) {
+      const data = await fRes.json();
       setFactions(data.factions);
+    }
+    if (eRes.ok) {
+      const eData = await eRes.json();
+      setEntries(eData.entries);
     }
     setLoading(false);
   }, []);
@@ -133,16 +184,32 @@ export default function FactionsPage() {
 
     const onDeleted = ({ id }: { id: string }) => {
       setFactions((prev) => prev.filter((f) => f.id !== id));
+      setEntries((prev) => prev.filter((e) => e.faction_id !== id));
+    };
+
+    const onEntryCreated = (entry: FactionEntryItem) => {
+      setEntries((prev) => {
+        if (prev.some((e) => e.id === entry.id)) return prev;
+        return [entry, ...prev];
+      });
+    };
+
+    const onEntryDeleted = ({ id }: { id: string }) => {
+      setEntries((prev) => prev.filter((e) => e.id !== id));
     };
 
     socket.on("faction:created", onCreated);
     socket.on("faction:updated", onUpdated);
     socket.on("faction:deleted", onDeleted);
+    socket.on("faction_entry:created", onEntryCreated);
+    socket.on("faction_entry:deleted", onEntryDeleted);
 
     return () => {
       socket.off("faction:created", onCreated);
       socket.off("faction:updated", onUpdated);
       socket.off("faction:deleted", onDeleted);
+      socket.off("faction_entry:created", onEntryCreated);
+      socket.off("faction_entry:deleted", onEntryDeleted);
     };
   }, [socket]);
 
@@ -319,12 +386,150 @@ export default function FactionsPage() {
     return matchesTab && matchesSearch;
   });
 
+  const openEntryModal = (preselectedFactionId?: string) => {
+    const defaultFactionId =
+      preselectedFactionId ||
+      (entriesFactionFilter !== "ALL" ? entriesFactionFilter : "") ||
+      factions.find((f) => f.is_active)?.id ||
+      factions[0]?.id ||
+      "";
+    setEntryFactionId(defaultFactionId);
+    setEntryRows([
+      {
+        category: "Frauen Slots",
+        customCategory: "",
+        description: "",
+        amount: "",
+      },
+    ]);
+    setEntryError(null);
+    setEntryModalOpen(true);
+  };
+
+  const handleSaveEntries = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setEntryError(null);
+
+    if (!entryFactionId) {
+      setEntryError("Bitte eine Fraktion auswählen.");
+      return;
+    }
+
+    const prepared = [];
+    for (const row of entryRows) {
+      const cat =
+        row.category === "Eigene Kategorie"
+          ? row.customCategory.trim()
+          : row.category.trim();
+      if (!cat) {
+        setEntryError("Bitte bei jedem Eintrag eine Kategorie angeben.");
+        return;
+      }
+      const parsedAmount = row.amount.trim()
+        ? Number(row.amount.replace(/\./g, "").replace(",", "."))
+        : 0;
+      if (!Number.isFinite(parsedAmount) || parsedAmount < 0) {
+        setEntryError("Bitte eine gültige Summe (ab 0) eingeben.");
+        return;
+      }
+      prepared.push({
+        category: cat,
+        description: row.description.trim() || null,
+        amount: parsedAmount,
+      });
+    }
+
+    setEntrySubmitting(true);
+    try {
+      const res = await fetch("/api/factions/entries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          faction_id: entryFactionId,
+          entries: prepared,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setEntryError(data.error || "Einträge konnten nicht gespeichert werden.");
+        return;
+      }
+      setEntryModalOpen(false);
+    } catch {
+      setEntryError("Netzwerkfehler.");
+    } finally {
+      setEntrySubmitting(false);
+    }
+  };
+
+  const handleDeleteEntry = async (entry: FactionEntryItem) => {
+    if (
+      !window.confirm(
+        `Eintrag „${entry.category}“ (${formatMoney(entry.amount)}) für „${entry.faction.name}“ wirklich löschen?`
+      )
+    )
+      return;
+    const res = await fetch(`/api/factions/entries/${entry.id}`, {
+      method: "DELETE",
+    });
+    if (!res.ok) {
+      const data = await res.json();
+      setError(data.error || "Eintrag konnte nicht gelöscht werden.");
+    }
+  };
+
+  const entryCountByFaction = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const e of entries) {
+      map.set(e.faction_id, (map.get(e.faction_id) ?? 0) + 1);
+    }
+    return map;
+  }, [entries]);
+
+  const distinctEntryCategories = useMemo(() => {
+    const set = new Set<string>([
+      "Frauen Slots",
+      "Fraktionslager",
+      "Leaderfahrzeug",
+      "Sonstiges",
+    ]);
+    for (const e of entries) set.add(e.category);
+    return Array.from(set);
+  }, [entries]);
+
+  const filteredEntries = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return entries.filter((e) => {
+      if (entriesFactionFilter !== "ALL" && e.faction_id !== entriesFactionFilter)
+        return false;
+      if (
+        entriesCategoryFilter !== "ALL" &&
+        e.category !== entriesCategoryFilter
+      )
+        return false;
+      if (!q) return true;
+      return (
+        e.faction.name.toLowerCase().includes(q) ||
+        e.faction.short_code.toLowerCase().includes(q) ||
+        e.category.toLowerCase().includes(q) ||
+        (e.description ?? "").toLowerCase().includes(q) ||
+        e.created_by.display_name.toLowerCase().includes(q)
+      );
+    });
+  }, [entries, entriesFactionFilter, entriesCategoryFilter, search]);
+
+  const filteredEntriesSum = useMemo(
+    () => filteredEntries.reduce((sum, e) => sum + (e.amount || 0), 0),
+    [filteredEntries]
+  );
+
   const tabs: Array<{ key: TabFilter; label: string; count: number }> = [
     { key: "ALL", label: "Alle Fraktionen", count: counts.ALL },
     { key: "BAD", label: "Bad Fraktion", count: counts.BAD },
     { key: "NEUTRAL", label: "Neutrale Fraktion", count: counts.NEUTRAL },
     { key: "STATE", label: "Staatsfraktion", count: counts.STATE },
     { key: "ARCHIVE", label: "Archiv", count: counts.ARCHIVE },
+    { key: "ENTRIES", label: "Einträge", count: entries.length },
   ];
 
   return (
@@ -371,6 +576,7 @@ export default function FactionsPage() {
               }`}
             >
               {tab.key === "ARCHIVE" && <Archive className="h-3.5 w-3.5" />}
+              {tab.key === "ENTRIES" && <Receipt className="h-3.5 w-3.5" />}
               <span>{tab.label}</span>
               <span className="rounded-md bg-slate-950/70 px-1.5 py-0.5 text-[10px]">
                 {tab.count}
@@ -398,10 +604,165 @@ export default function FactionsPage() {
         />
       </div>
 
-      {/* Factions Grid */}
+      {/* Content */}
       {loading ? (
         <div className="py-12 text-center text-sm text-slate-400">
           Lade Fraktionen...
+        </div>
+      ) : activeTab === "ENTRIES" ? (
+        <div className="space-y-4">
+          {/* Entries Filter & Action Bar */}
+          <div className="flex flex-col gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-4 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-3">
+              <select
+                value={entriesFactionFilter}
+                onChange={(e) => setEntriesFactionFilter(e.target.value)}
+                className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-medium text-white focus:border-blue-500 focus:outline-none"
+              >
+                <option value="ALL">Alle Fraktionen</option>
+                {factions.map((f) => (
+                  <option key={f.id} value={f.id}>
+                    [{f.short_code}] {f.name}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                value={entriesCategoryFilter}
+                onChange={(e) => setEntriesCategoryFilter(e.target.value)}
+                className="rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-medium text-white focus:border-blue-500 focus:outline-none"
+              >
+                <option value="ALL">Alle Kategorien</option>
+                {distinctEntryCategories.map((cat) => (
+                  <option key={cat} value={cat}>
+                    {cat}
+                  </option>
+                ))}
+              </select>
+
+              <div className="flex items-center gap-3 rounded-xl border border-slate-800/80 bg-slate-950/60 px-3.5 py-2 text-xs">
+                <span className="text-slate-400">
+                  Einträge:{" "}
+                  <strong className="text-white">
+                    {filteredEntries.length}
+                  </strong>
+                </span>
+                <span className="text-slate-700">•</span>
+                <span className="text-slate-400">
+                  Gesamtsumme:{" "}
+                  <strong className="text-emerald-400">
+                    {formatMoney(filteredEntriesSum)}
+                  </strong>
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              disabled={factions.length === 0}
+              onClick={() => openEntryModal()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-emerald-600/20 transition hover:bg-emerald-500 disabled:opacity-50"
+            >
+              <Plus className="h-4 w-4" />
+              Eintrag hinzufügen
+            </button>
+          </div>
+
+          {filteredEntries.length === 0 ? (
+            <div className="rounded-2xl border border-slate-800 bg-slate-900/50 py-12 text-center text-sm text-slate-400">
+              <Receipt className="mx-auto mb-2 h-8 w-8 text-slate-600" />
+              Noch keine Einträge für diese Auswahl vorhanden.
+            </div>
+          ) : (
+            <div className="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900/60">
+              <table className="w-full min-w-[780px] text-left text-xs">
+                <thead className="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400">
+                  <tr>
+                    <th className="px-4 py-3">Fraktion</th>
+                    <th className="px-4 py-3">Kategorie</th>
+                    <th className="px-4 py-3">Beschreibung / Details</th>
+                    <th className="px-4 py-3 text-right">Summe</th>
+                    <th className="px-4 py-3">Protokolliert von</th>
+                    <th className="px-4 py-3">Datum</th>
+                    <th className="px-4 py-3 text-right">Aktion</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/70">
+                  {filteredEntries.map((entry) => (
+                    <tr
+                      key={entry.id}
+                      className="transition hover:bg-slate-800/35"
+                    >
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <span
+                            style={{ backgroundColor: entry.faction.color_hex }}
+                            className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          />
+                          <span className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] font-bold text-slate-200">
+                            {entry.faction.short_code}
+                          </span>
+                          <span className="font-medium text-white">
+                            {entry.faction.name}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex rounded-full border border-blue-500/30 bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-blue-300">
+                          {entry.category}
+                        </span>
+                      </td>
+                      <td className="max-w-[260px] px-4 py-3 text-slate-300">
+                        {entry.description || (
+                          <span className="text-slate-600">—</span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 text-right font-mono font-semibold text-emerald-400">
+                        {formatMoney(entry.amount)}
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <img
+                            src={
+                              entry.created_by.avatar_url ||
+                              "/default-avatar.svg"
+                            }
+                            alt={entry.created_by.display_name}
+                            className="h-5 w-5 rounded-full object-cover"
+                          />
+                          <span className="text-slate-200">
+                            {entry.created_by.display_name}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-slate-400">
+                        <span className="inline-flex items-center gap-1">
+                          <Clock className="h-3 w-3 text-slate-500" />
+                          {new Date(entry.created_at).toLocaleString("de-DE", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            year: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteEntry(entry)}
+                          title="Eintrag löschen"
+                          className="rounded-lg border border-red-500/30 bg-red-500/10 p-1.5 text-red-400 hover:bg-red-500/20"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded-2xl border border-slate-800 bg-slate-900/50 py-12 text-center text-sm text-slate-400">
@@ -531,6 +892,28 @@ export default function FactionsPage() {
                     </span>
 
                     <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEntriesFactionFilter(item.id);
+                          setActiveTab("ENTRIES");
+                        }}
+                        title="Einträge dieser Fraktion ansehen"
+                        className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/70 px-2 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-700 hover:text-white"
+                      >
+                        <Receipt className="h-3 w-3 text-blue-400" />
+                        <span>{entryCountByFaction.get(item.id) ?? 0}</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openEntryModal(item.id)}
+                        title="Neuen Eintrag hinzufügen (Frauen Slots, Lager, Leaderfahrzeug...)"
+                        className="rounded-lg border border-emerald-500/35 bg-emerald-500/15 p-1.5 text-emerald-300 hover:bg-emerald-500/25"
+                      >
+                        <Plus className="h-3.5 w-3.5" />
+                      </button>
+
                       <button
                         onClick={() => handleToggleArchive(item)}
                         title={
@@ -940,6 +1323,248 @@ export default function FactionsPage() {
                       : editingFaction
                         ? "Änderungen speichern"
                         : "Fraktion speichern"}
+                  </button>
+                </div>
+              </form>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Faction Entries Modal */}
+      <AnimatePresence>
+        {entryModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl"
+            >
+              <div className="mb-4 flex items-center justify-between">
+                <div className="flex items-center gap-2.5">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/15 text-emerald-400">
+                    <Receipt className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-semibold text-white">
+                      Fraktions-Einträge hinzufügen
+                    </h3>
+                    <p className="text-xs text-slate-400">
+                      Einkäufe & Beiträge (Frauen Slots, Fraktionslager,
+                      Leaderfahrzeug etc.) werden automatisch mit Summe &
+                      Ersteller protokolliert
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setEntryModalOpen(false)}
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                >
+                  <X className="h-5 w-5" />
+                </button>
+              </div>
+
+              {entryError && (
+                <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-300">
+                  {entryError}
+                </div>
+              )}
+
+              <form onSubmit={handleSaveEntries} className="space-y-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-slate-300">
+                    Fraktion *
+                  </label>
+                  <select
+                    value={entryFactionId}
+                    onChange={(e) => setEntryFactionId(e.target.value)}
+                    required
+                    className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3.5 py-2.5 text-sm text-white focus:border-emerald-500 focus:outline-none"
+                  >
+                    <option value="">Fraktion wählen...</option>
+                    {factions.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        [{f.short_code}] {f.name}
+                        {!f.is_active ? " (Archiv)" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <label className="text-xs font-medium text-slate-300">
+                      Einträge ({entryRows.length})
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setEntryRows((prev) => [
+                          ...prev,
+                          {
+                            category: "Frauen Slots",
+                            customCategory: "",
+                            description: "",
+                            amount: "",
+                          },
+                        ])
+                      }
+                      className="inline-flex items-center gap-1 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25"
+                    >
+                      <Plus className="h-3.5 w-3.5" />
+                      Weiteren Eintrag hinzufügen
+                    </button>
+                  </div>
+
+                  {entryRows.map((row, idx) => (
+                    <div
+                      key={idx}
+                      className="space-y-2.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                          Eintrag #{idx + 1}
+                        </span>
+                        {entryRows.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setEntryRows((prev) =>
+                                prev.filter((_, i) => i !== idx)
+                              )
+                            }
+                            className="rounded-lg p-1 text-slate-500 hover:bg-red-500/15 hover:text-red-400"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        )}
+                      </div>
+
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        <div>
+                          <label className="mb-1 block text-[11px] text-slate-400">
+                            Kategorie *
+                          </label>
+                          <select
+                            value={row.category}
+                            onChange={(e) =>
+                              setEntryRows((prev) =>
+                                prev.map((r, i) =>
+                                  i === idx
+                                    ? { ...r, category: e.target.value }
+                                    : r
+                                )
+                              )
+                            }
+                            className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white focus:border-emerald-500 focus:outline-none"
+                          >
+                            {ENTRY_CATEGORY_PRESETS.map((preset) => (
+                              <option key={preset} value={preset}>
+                                {preset}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
+                        <div>
+                          <label className="mb-1 block text-[11px] text-slate-400">
+                            Summe ($)
+                          </label>
+                          <input
+                            type="text"
+                            inputMode="numeric"
+                            value={row.amount}
+                            onChange={(e) =>
+                              setEntryRows((prev) =>
+                                prev.map((r, i) =>
+                                  i === idx
+                                    ? { ...r, amount: e.target.value }
+                                    : r
+                                )
+                              )
+                            }
+                            placeholder="z. B. 500000"
+                            className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                          />
+                        </div>
+                      </div>
+
+                      {row.category === "Eigene Kategorie" && (
+                        <div>
+                          <label className="mb-1 block text-[11px] text-slate-400">
+                            Eigene Kategorie-Bezeichnung *
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            maxLength={80}
+                            value={row.customCategory}
+                            onChange={(e) =>
+                              setEntryRows((prev) =>
+                                prev.map((r, i) =>
+                                  i === idx
+                                    ? { ...r, customCategory: e.target.value }
+                                    : r
+                                )
+                              )
+                            }
+                            placeholder="z. B. Helikopter-Landeplatz, Waffenkammer..."
+                            className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                          />
+                        </div>
+                      )}
+
+                      <div>
+                        <label className="mb-1 block text-[11px] text-slate-400">
+                          Beschreibung / Notiz (optional)
+                        </label>
+                        <input
+                          type="text"
+                          maxLength={500}
+                          value={row.description}
+                          onChange={(e) =>
+                            setEntryRows((prev) =>
+                              prev.map((r, i) =>
+                                i === idx
+                                  ? { ...r, description: e.target.value }
+                                  : r
+                              )
+                            )
+                          }
+                          placeholder="z. B. 2x Frauen-Slot freigeschaltet / Lager Stufe 2"
+                          className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex justify-end gap-2 border-t border-slate-800 pt-4">
+                  <button
+                    type="button"
+                    disabled={entrySubmitting}
+                    onClick={() => setEntryModalOpen(false)}
+                    className="rounded-xl border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
+                  >
+                    Abbrechen
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={entrySubmitting}
+                    className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500 disabled:opacity-60"
+                  >
+                    {entrySubmitting
+                      ? "Speichere..."
+                      : entryRows.length > 1
+                        ? `${entryRows.length} Einträge protokollieren`
+                        : "Eintrag protokollieren"}
                   </button>
                 </div>
               </form>

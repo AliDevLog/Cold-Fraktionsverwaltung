@@ -248,3 +248,23 @@ export interface CapCategoryConfigItem {
   description: string;
   state_label: string;
 }
+
+export interface FactionEntryFactionRef {
+  id: string;
+  name: string;
+  short_code: string;
+  color_hex: string;
+  faction_type: FactionType;
+}
+
+export interface FactionEntryItem {
+  id: string;
+  faction_id: string;
+  category: string;
+  description: string | null;
+  amount: number;
+  created_by_id: string;
+  created_at: string;
+  faction: FactionEntryFactionRef;
+  created_by: TopicUserRef;
+}
