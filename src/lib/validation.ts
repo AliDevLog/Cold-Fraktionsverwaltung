@@ -83,6 +83,7 @@ export const conceptStatusSchema = z.enum([
   "ACCEPTED",
   "REJECTED",
   "WAITLIST",
+  "INTERVIEW",
 ]);
 
 const httpUrlSchema = z

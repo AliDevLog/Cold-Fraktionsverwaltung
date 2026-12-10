@@ -29,7 +29,7 @@ export interface AuditLogItem {
   actor: AuditLogActor;
 }
 
-export type ConceptStatus = "ACCEPTED" | "REJECTED" | "WAITLIST";
+export type ConceptStatus = "ACCEPTED" | "REJECTED" | "WAITLIST" | "INTERVIEW";
 
 export interface ConceptItem {
   id: string;

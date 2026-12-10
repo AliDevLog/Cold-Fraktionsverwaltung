@@ -17,13 +17,22 @@ export async function GET() {
   try {
     await requireRole(1);
 
-    const concepts = await prisma.concept.findMany({
+    const rawConcepts = await prisma.concept.findMany({
       orderBy: { created_at: "desc" },
       include: {
         created_by: {
           select: CREATOR_SELECT,
         },
       },
+    });
+
+    const concepts = rawConcepts.sort((a, b) => {
+      if (a.scheduled_at && !b.scheduled_at) return -1;
+      if (!a.scheduled_at && b.scheduled_at) return 1;
+      if (a.scheduled_at && b.scheduled_at) {
+        return a.scheduled_at.getTime() - b.scheduled_at.getTime();
+      }
+      return b.created_at.getTime() - a.created_at.getTime();
     });
 
     return NextResponse.json({ concepts });

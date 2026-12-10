@@ -20,9 +20,25 @@ import {
   Image as ImageIcon,
   Users,
   Loader2,
+  MessageSquare,
 } from "lucide-react";
 import { useRealtime } from "@/components/RealtimeProvider";
 import type { ConceptItem, ConceptStatus } from "@/types/app";
+
+function sortConceptsList(list: ConceptItem[]): ConceptItem[] {
+  return [...list].sort((a, b) => {
+    if (a.scheduled_at && !b.scheduled_at) return -1;
+    if (!a.scheduled_at && b.scheduled_at) return 1;
+    if (a.scheduled_at && b.scheduled_at) {
+      return (
+        new Date(a.scheduled_at).getTime() - new Date(b.scheduled_at).getTime()
+      );
+    }
+    return (
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  });
+}
 
 const STATUS_META: Record<
   ConceptStatus,
@@ -53,6 +69,13 @@ const STATUS_META: Record<
       "border-amber-500/35 bg-amber-950/15 shadow-lg shadow-amber-500/5",
     badgeClass: "border-amber-500/35 bg-amber-500/15 text-amber-300",
     icon: Clock,
+  },
+  INTERVIEW: {
+    label: "Gespräch",
+    cardClass:
+      "border-sky-500/40 bg-sky-950/20 shadow-lg shadow-sky-500/5",
+    badgeClass: "border-sky-500/40 bg-sky-500/20 text-sky-300",
+    icon: MessageSquare,
   },
 };
 
@@ -426,14 +449,16 @@ function ConceptsContent() {
     }
   };
 
-  const filtered = concepts.filter((c) => {
-    const matchesSearch = c.faction_name
-      .toLowerCase()
-      .includes(search.toLowerCase());
-    const matchesStatus =
-      statusFilter === "all" || c.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  });
+  const filtered = sortConceptsList(
+    concepts.filter((c) => {
+      const matchesSearch = c.faction_name
+        .toLowerCase()
+        .includes(search.toLowerCase());
+      const matchesStatus =
+        statusFilter === "all" || c.status === statusFilter;
+      return matchesSearch && matchesStatus;
+    })
+  );
 
   return (
     <div className="space-y-6">
@@ -487,6 +512,7 @@ function ConceptsContent() {
         >
           <option value="all">Alle Status</option>
           <option value="ACCEPTED">Angenommen</option>
+          <option value="INTERVIEW">Gespräch</option>
           <option value="WAITLIST">Warteschlange</option>
           <option value="REJECTED">Abgelehnt</option>
         </select>
@@ -644,6 +670,7 @@ function ConceptsContent() {
                     className="rounded-lg border border-slate-700 bg-slate-950/80 px-2.5 py-1.5 text-xs font-medium text-slate-200 focus:border-blue-500 focus:outline-none"
                   >
                     <option value="ACCEPTED">Angenommen</option>
+                    <option value="INTERVIEW">Gespräch</option>
                     <option value="WAITLIST">Warteschlange</option>
                     <option value="REJECTED">Abgelehnt</option>
                   </select>
@@ -829,7 +856,7 @@ function ConceptsContent() {
                       <label className="mb-2 block text-xs font-medium text-slate-300">
                         Status auswählen
                       </label>
-                      <div className="grid grid-cols-3 gap-2.5">
+                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                         <button
                           type="button"
                           onClick={() => setStatus("ACCEPTED")}
@@ -841,6 +868,19 @@ function ConceptsContent() {
                         >
                           <CheckCircle2 className="h-4 w-4" />
                           Angenommen
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setStatus("INTERVIEW")}
+                          className={`flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                            status === "INTERVIEW"
+                              ? "border-sky-500 bg-sky-500/20 text-sky-300 shadow-lg shadow-sky-500/15"
+                              : "border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700"
+                          }`}
+                        >
+                          <MessageSquare className="h-4 w-4" />
+                          Gespräch
                         </button>
 
                         <button
