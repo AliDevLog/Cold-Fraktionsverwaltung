@@ -220,18 +220,25 @@ export default function StartkapitalPage() {
     [config?.include_slash]
   );
 
-  const handleCopyVehicleCommand = async (
+  const handleCopyVehicleName = async (
     entry: FactionStartkapitalEntry,
     model: string,
     slotKey: string
   ) => {
     const cleanModel = model.trim().toLowerCase();
-    const cmd = `${getCommandPrefix(entry)} ${cleanModel}`;
-    const ok = await copyTextToClipboard(cmd);
+    const ok = await copyTextToClipboard(cleanModel);
     if (ok) {
-      showToast(cmd, `${entry.faction_id}:${slotKey}:${cleanModel}`);
+      showToast(cleanModel, `${entry.faction_id}:${slotKey}:${cleanModel}`);
     } else {
-      setError("Zwischenablage nicht verfügbar. Befehl: " + cmd);
+      setError("Zwischenablage nicht verfügbar. Fahrzeugname: " + cleanModel);
+    }
+  };
+
+  const handleCopyCommandPrefix = async (entry: FactionStartkapitalEntry) => {
+    const prefix = getCommandPrefix(entry);
+    const ok = await copyTextToClipboard(prefix);
+    if (ok) {
+      showToast(prefix, `${entry.faction_id}:PREFIX`);
     }
   };
 
@@ -557,10 +564,11 @@ export default function StartkapitalPage() {
                   </span>
                 </div>
                 <p className="mt-0.5 text-xs text-slate-400">
-                  Klick auf ein Fahrzeug kopiert direkt{" "}
+                  Klick auf ein Fahrzeug kopiert nur den{" "}
+                  <strong className="text-slate-200">Fahrzeugnamen</strong>{" "}
+                  — links steht{" "}
                   <code className="rounded bg-slate-800 px-1.5 py-0.5 font-mono text-[11px] text-blue-300">
                     {config?.include_slash ?? true ? "/" : ""}setfacveh kürzel
-                    fahrzeugname
                   </code>
                 </p>
               </div>
@@ -803,7 +811,7 @@ export default function StartkapitalPage() {
                   <th className="px-4 py-3.5">
                     Fahrzeuge{" "}
                     <span className="font-normal text-slate-500 normal-case">
-                      (Klick = Befehl kopieren)
+                      (Klick = Fahrzeugname kopieren)
                     </span>
                   </th>
                   <th className="w-[220px] px-4 py-3.5">Zuteilung (Team)</th>
@@ -829,7 +837,7 @@ export default function StartkapitalPage() {
                       key={entry.faction_id}
                       className={`transition-colors ${
                         entry.is_completed
-                          ? "bg-emerald-950/15 hover:bg-emerald-950/25"
+                          ? "bg-emerald-950/15 opacity-70 hover:bg-emerald-950/25"
                           : "hover:bg-slate-800/35"
                       }`}
                     >
@@ -852,7 +860,7 @@ export default function StartkapitalPage() {
                               <span
                                 className={`truncate text-sm font-bold ${
                                   entry.is_completed
-                                    ? "text-emerald-200"
+                                    ? "text-emerald-200/80 line-through decoration-emerald-400/80 decoration-2"
                                     : "text-white"
                                 }`}
                               >
@@ -903,10 +911,19 @@ export default function StartkapitalPage() {
                               </div>
                             ) : (
                               <div className="flex items-center gap-1.5">
-                                <code className="rounded-md border border-slate-700/80 bg-slate-950/90 px-2 py-0.5 font-mono text-[11px] text-blue-300">
+                                <button
+                                  type="button"
+                                  title="Befehl-Präfix kopieren"
+                                  onClick={() => handleCopyCommandPrefix(entry)}
+                                  className={`rounded-md border border-slate-700/80 bg-slate-950/90 px-2 py-0.5 font-mono text-[11px] text-blue-300 transition hover:border-blue-500/50 hover:bg-blue-500/15 ${
+                                    entry.is_completed
+                                      ? "line-through decoration-slate-400/80"
+                                      : ""
+                                  }`}
+                                >
                                   {config?.include_slash ?? true ? "/" : ""}
                                   setfacveh {effectiveCode}
-                                </code>
+                                </button>
                                 <button
                                   type="button"
                                   title="Kürzel für Befehl anpassen"
@@ -993,20 +1010,23 @@ export default function StartkapitalPage() {
                                   const key = `${entry.faction_id}:extra-${extra.id}:${extra.model}`;
                                   const isJustCopied = justCopiedKey === key;
                                   const wasCopied = sessionCopiedKeys.has(key);
-                                  const cmd = `${getCommandPrefix(entry)} ${extra.model}`;
                                   return (
                                     <button
                                       key={extra.id}
                                       type="button"
-                                      title={`Klicken zum Kopieren: ${cmd}`}
+                                      title={`Klicken zum Kopieren: ${extra.model}`}
                                       onClick={() =>
-                                        handleCopyVehicleCommand(
+                                        handleCopyVehicleName(
                                           entry,
                                           extra.model,
                                           `extra-${extra.id}`
                                         )
                                       }
                                       className={`group inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition active:scale-95 ${
+                                        entry.is_completed
+                                          ? "line-through decoration-slate-400/80"
+                                          : ""
+                                      } ${
                                         isJustCopied
                                           ? "border-emerald-400 bg-emerald-500/25 text-emerald-100 shadow-sm shadow-emerald-500/20"
                                           : wasCopied
@@ -1046,20 +1066,23 @@ export default function StartkapitalPage() {
                                 const key = `${entry.faction_id}:rp-${idx}:${veh.model}`;
                                 const isJustCopied = justCopiedKey === key;
                                 const wasCopied = sessionCopiedKeys.has(key);
-                                const cmd = `${getCommandPrefix(entry)} ${veh.model}`;
                                 return (
                                   <button
                                     key={`${veh.model}-${idx}`}
                                     type="button"
-                                    title={`Klicken zum Kopieren: ${cmd}`}
+                                    title={`Klicken zum Kopieren: ${veh.model}`}
                                     onClick={() =>
-                                      handleCopyVehicleCommand(
+                                      handleCopyVehicleName(
                                         entry,
                                         veh.model,
                                         `rp-${idx}`
                                       )
                                     }
                                     className={`group inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition active:scale-95 ${
+                                      entry.is_completed
+                                        ? "line-through decoration-slate-400/80"
+                                        : ""
+                                    } ${
                                       isJustCopied
                                         ? "border-emerald-400 bg-emerald-500/25 text-emerald-100 shadow-sm shadow-emerald-500/20"
                                         : wasCopied
@@ -1100,7 +1123,11 @@ export default function StartkapitalPage() {
                               })
                             }
                             aria-label={`Zuteilung für ${entry.faction.name}`}
-                            className="w-full rounded-xl border border-slate-700/80 bg-slate-950/85 px-2.5 py-2 text-xs font-medium text-slate-100 focus:border-blue-500 focus:outline-none disabled:opacity-50"
+                            className={`w-full rounded-xl border border-slate-700/80 bg-slate-950/85 px-2.5 py-2 text-xs font-medium text-slate-100 focus:border-blue-500 focus:outline-none disabled:opacity-50 ${
+                              entry.is_completed
+                                ? "line-through decoration-slate-400/80"
+                                : ""
+                            }`}
                           >
                             <option value="">— Nicht zugeteilt —</option>
                             {members.map((m) => (
@@ -1120,7 +1147,13 @@ export default function StartkapitalPage() {
                                 alt={entry.assigned_to.display_name}
                                 className="h-4 w-4 rounded-full object-cover"
                               />
-                              <span className="truncate font-medium text-slate-300">
+                              <span
+                                className={`truncate font-medium text-slate-300 ${
+                                  entry.is_completed
+                                    ? "line-through decoration-slate-400/80"
+                                    : ""
+                                }`}
+                              >
                                 {entry.assigned_to.display_name}
                               </span>
                             </div>
