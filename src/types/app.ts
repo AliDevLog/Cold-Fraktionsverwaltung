@@ -305,3 +305,58 @@ export interface FactionProtectionItem {
   build_protection_until: string | null;
   camper_protection_until: string | null;
 }
+
+export type StartkapitalCategory =
+  | "GANG"
+  | "MAFIA"
+  | "MC"
+  | "REDNECK"
+  | "TUNER";
+
+export interface StartkapitalVehicleEntry {
+  model: string;
+  count: number;
+}
+
+export interface StartkapitalExtraVehicle {
+  id: string;
+  model: string;
+  label?: string;
+  count: number;
+  enabled: boolean;
+}
+
+export type StartkapitalVehiclePools = Record<StartkapitalCategory, string[]>;
+
+export interface StartkapitalConfigData {
+  id: string;
+  rp_vehicle_count: number;
+  extra_vehicles: StartkapitalExtraVehicle[];
+  vehicle_pools: StartkapitalVehiclePools;
+  include_slash: boolean;
+  updated_at?: string;
+}
+
+export interface FactionStartkapitalEntry {
+  id: string;
+  faction_id: string;
+  category: StartkapitalCategory;
+  rp_vehicles: StartkapitalVehicleEntry[];
+  command_code: string | null;
+  assigned_to_id: string | null;
+  is_completed: boolean;
+  completed_at: string | null;
+  completed_by_id: string | null;
+  updated_at: string;
+  faction: {
+    id: string;
+    name: string;
+    short_code: string;
+    color_hex: string;
+    logo_url: string | null;
+    faction_type: FactionType;
+    is_active: boolean;
+  };
+  assigned_to: TopicUserRef | null;
+  completed_by: TopicUserRef | null;
+}

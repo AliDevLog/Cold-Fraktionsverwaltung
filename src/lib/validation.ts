@@ -559,3 +559,75 @@ export const updateFactionProtectionSchema = z.object({
     .nullable()
     .optional(),
 });
+
+export const startkapitalCategorySchema = z.enum([
+  "GANG",
+  "MAFIA",
+  "MC",
+  "REDNECK",
+  "TUNER",
+]);
+
+const vehicleModelSchema = z
+  .string()
+  .trim()
+  .min(1, "Fahrzeugname erforderlich")
+  .max(48, "Fahrzeugname maximal 48 Zeichen")
+  .regex(
+    /^[a-zA-Z0-9_-]+$/,
+    "Fahrzeugname darf nur Buchstaben, Zahlen, _ und - enthalten"
+  )
+  .transform((v) => v.toLowerCase());
+
+export const startkapitalExtraVehicleSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  model: vehicleModelSchema,
+  label: z
+    .string()
+    .trim()
+    .max(64)
+    .optional()
+    .transform((v) => (v && v.length > 0 ? v : undefined)),
+  count: z.number().int().min(1, "Mindestens 1").max(50, "Maximal 50"),
+  enabled: z.boolean().default(true),
+});
+
+export const startkapitalRpVehicleEntrySchema = z.object({
+  model: vehicleModelSchema,
+  count: z.number().int().min(1, "Mindestens 1").max(50, "Maximal 50"),
+});
+
+export const updateStartkapitalConfigSchema = z.object({
+  rp_vehicle_count: z.number().int().min(0).max(50),
+  extra_vehicles: z.array(startkapitalExtraVehicleSchema).max(30),
+  vehicle_pools: z
+    .object({
+      GANG: z.array(vehicleModelSchema).min(1).max(40),
+      MAFIA: z.array(vehicleModelSchema).min(1).max(40),
+      MC: z.array(vehicleModelSchema).min(1).max(40),
+      REDNECK: z.array(vehicleModelSchema).min(1).max(40),
+      TUNER: z.array(vehicleModelSchema).min(1).max(40),
+    })
+    .optional(),
+  include_slash: z.boolean().optional(),
+  reshuffle_open: z.boolean().optional().default(false),
+});
+
+export const updateFactionStartkapitalSchema = z.object({
+  category: startkapitalCategorySchema.optional(),
+  reshuffle: z.boolean().optional(),
+  rp_vehicles: z.array(startkapitalRpVehicleEntrySchema).max(40).optional(),
+  command_code: z
+    .string()
+    .trim()
+    .max(32, "Kürzel maximal 32 Zeichen")
+    .optional()
+    .nullable()
+    .transform((v) => (v && v.length > 0 ? v.toLowerCase() : null)),
+  assigned_to_id: uuidSchema.nullable().optional(),
+  is_completed: z.boolean().optional(),
+});
+
+export const reshuffleAllStartkapitalSchema = z.object({
+  only_open: z.boolean().optional().default(true),
+});

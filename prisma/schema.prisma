@@ -35,8 +35,10 @@ model User {
   factions         Faction[]     @relation("FactionCreator")
   faction_entries  FactionEntry[] @relation("FactionEntryCreator")
   credits          Credit[]      @relation("CreditCreator")
-  created_strikes  FactionStrike[] @relation("FactionStrikeCreator")
-  revoked_strikes  FactionStrike[] @relation("FactionStrikeRevoker")
+  created_strikes        FactionStrike[]         @relation("FactionStrikeCreator")
+  revoked_strikes        FactionStrike[]         @relation("FactionStrikeRevoker")
+  assigned_startkapital  FactionStartkapital[]   @relation("StartkapitalAssignee")
+  completed_startkapital FactionStartkapital[]   @relation("StartkapitalCompleter")
 
   @@index([role_level])
   @@index([is_active])
@@ -236,8 +238,9 @@ model Faction {
   caps        FactionCap[]
   entries     FactionEntry[]
   matrix_rows FactionMatrixCap[] @relation("MatrixRowFaction")
-  matrix_cols FactionMatrixCap[] @relation("MatrixColFaction")
-  strikes     FactionStrike[]
+  matrix_cols  FactionMatrixCap[]   @relation("MatrixColFaction")
+  strikes      FactionStrike[]
+  startkapital FactionStartkapital?
 
   @@index([created_by_id])
   @@index([name])
@@ -369,4 +372,37 @@ model FactionStrike {
   @@index([revoked_at])
   @@index([created_by_id])
   @@map("faction_strikes")
+}
+
+model StartkapitalConfig {
+  id               String   @id @default("default") @db.VarChar(32)
+  rp_vehicle_count Int      @default(14)
+  extra_vehicles   Json
+  vehicle_pools    Json
+  include_slash    Boolean  @default(true)
+  updated_at       DateTime @updatedAt
+
+  @@map("startkapital_configs")
+}
+
+model FactionStartkapital {
+  id              String    @id @default(uuid()) @db.VarChar(36)
+  faction_id      String    @unique @db.VarChar(36)
+  category        String    @default("GANG") @db.VarChar(24)
+  rp_vehicles     Json
+  command_code    String?   @db.VarChar(32)
+  assigned_to_id  String?   @db.VarChar(36)
+  is_completed    Boolean   @default(false)
+  completed_at    DateTime?
+  completed_by_id String?   @db.VarChar(36)
+  updated_at      DateTime  @updatedAt
+
+  faction      Faction @relation(fields: [faction_id], references: [id], onDelete: Cascade, map: "faction_startkapital_faction_id_fkey")
+  assigned_to  User?   @relation("StartkapitalAssignee", fields: [assigned_to_id], references: [id], onDelete: SetNull, map: "faction_startkapital_assigned_to_id_fkey")
+  completed_by User?   @relation("StartkapitalCompleter", fields: [completed_by_id], references: [id], onDelete: SetNull, map: "faction_startkapital_completed_by_id_fkey")
+
+  @@index([category])
+  @@index([assigned_to_id])
+  @@index([is_completed])
+  @@map("faction_startkapital")
 }
