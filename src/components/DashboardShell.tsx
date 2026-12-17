@@ -21,6 +21,7 @@ import {
   ScrollText,
   Blocks,
   Car,
+  UserCheck,
   ChevronDown,
   Camera,
   Settings,
@@ -44,6 +45,7 @@ const PAGE_TITLES: Record<string, string> = {
   "/dashboard/protocols": "Protokolle",
   "/dashboard/leader-bans": "Leadersperren",
   "/dashboard/factions": "Fraktionen",
+  "/dashboard/member-list": "Member Liste",
   "/dashboard/startkapital": "Startkapital",
   "/dashboard/protection": "Fraktionsaufbauschutz",
   "/dashboard/credits": "Kredite",
@@ -92,6 +94,11 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       label: "Fraktionen",
       href: "/dashboard/factions",
       icon: Flag,
+    },
+    {
+      label: "Member Liste",
+      href: "/dashboard/member-list",
+      icon: UserCheck,
     },
     {
       label: "Startkapital",

@@ -631,3 +631,9 @@ export const updateFactionStartkapitalSchema = z.object({
 export const reshuffleAllStartkapitalSchema = z.object({
   only_open: z.boolean().optional().default(true),
 });
+
+export const updateMemberListSchema = z.object({
+  members: z
+    .array(z.string().trim().min(1).max(200))
+    .max(1000, "Maximal 1000 Member pro Fraktion"),
+});

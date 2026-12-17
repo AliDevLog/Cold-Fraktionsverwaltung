@@ -39,6 +39,7 @@ model User {
   revoked_strikes        FactionStrike[]         @relation("FactionStrikeRevoker")
   assigned_startkapital  FactionStartkapital[]   @relation("StartkapitalAssignee")
   completed_startkapital FactionStartkapital[]   @relation("StartkapitalCompleter")
+  updated_member_lists   FactionMemberList[]     @relation("MemberListUpdater")
 
   @@index([role_level])
   @@index([is_active])
@@ -241,6 +242,7 @@ model Faction {
   matrix_cols  FactionMatrixCap[]   @relation("MatrixColFaction")
   strikes      FactionStrike[]
   startkapital FactionStartkapital?
+  member_list  FactionMemberList?
 
   @@index([created_by_id])
   @@index([name])
@@ -405,4 +407,19 @@ model FactionStartkapital {
   @@index([assigned_to_id])
   @@index([is_completed])
   @@map("faction_startkapital")
+}
+
+model FactionMemberList {
+  id            String   @id @default(uuid()) @db.VarChar(36)
+  faction_id    String   @unique @db.VarChar(36)
+  members       Json
+  updated_by_id String?  @db.VarChar(36)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  faction    Faction @relation(fields: [faction_id], references: [id], onDelete: Cascade, map: "faction_member_lists_faction_id_fkey")
+  updated_by User?   @relation("MemberListUpdater", fields: [updated_by_id], references: [id], onDelete: SetNull, map: "faction_member_lists_updated_by_id_fkey")
+
+  @@index([updated_by_id])
+  @@map("faction_member_lists")
 }

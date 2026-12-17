@@ -360,3 +360,16 @@ export interface FactionStartkapitalEntry {
   assigned_to: TopicUserRef | null;
   completed_by: TopicUserRef | null;
 }
+
+export interface FactionMemberListItem {
+  id: string;
+  name: string;
+  short_code: string;
+  faction_type: FactionType;
+  is_active: boolean;
+  logo_url: string | null;
+  color_hex: string;
+  members: string[];
+  updated_at: string | null;
+  updated_by: TopicUserRef | null;
+}
