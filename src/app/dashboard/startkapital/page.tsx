@@ -243,18 +243,17 @@ export default function StartkapitalPage() {
   };
 
   const handleCopyAllForFaction = async (entry: FactionStartkapitalEntry) => {
-    const prefix = getCommandPrefix(entry);
     const activeExtras = (config?.extra_vehicles ?? []).filter(
       (v) => v.enabled
     );
     const lines = [
-      ...activeExtras.map((v) => `${prefix} ${v.model} (${v.count}x)`),
-      ...entry.rp_vehicles.map((v) => `${prefix} ${v.model} (${v.count}x)`),
+      ...activeExtras.map((v) => v.model.trim().toLowerCase()),
+      ...entry.rp_vehicles.map((v) => v.model.trim().toLowerCase()),
     ];
     const ok = await copyTextToClipboard(lines.join("\n"));
     if (ok) {
       showToast(
-        `${lines.length} Befehle für ${entry.faction.name} kopiert`,
+        `${lines.length} Fahrzeugnamen für ${entry.faction.name} kopiert`,
         `${entry.faction_id}:ALL`
       );
     }
@@ -1002,7 +1001,7 @@ export default function StartkapitalPage() {
                                   className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium text-slate-400 transition hover:bg-slate-800 hover:text-blue-300"
                                 >
                                   <Copy className="h-2.5 w-2.5" />
-                                  Alle Befehle kopieren
+                                  Alle Fahrzeugnamen kopieren
                                 </button>
                               </div>
                               <div className="flex flex-wrap gap-1.5">
@@ -1034,12 +1033,19 @@ export default function StartkapitalPage() {
                                             : "border-slate-700/80 bg-slate-950/80 text-slate-200 hover:border-blue-500/50 hover:bg-blue-500/15 hover:text-white"
                                       }`}
                                     >
-                                      <span className="font-bold text-blue-300">
+                                      <span className="font-bold text-blue-300 select-none">
                                         {extra.count}×
                                       </span>
-                                      <span>
-                                        {extra.label || extra.model}
+                                      <span className="font-mono">
+                                        {extra.model}
                                       </span>
+                                      {extra.label &&
+                                        extra.label.toLowerCase() !==
+                                          extra.model.toLowerCase() && (
+                                          <span className="text-[11px] text-slate-400 select-none">
+                                            ({extra.label})
+                                          </span>
+                                        )}
                                       {isJustCopied ? (
                                         <Check className="h-3 w-3 text-emerald-300" />
                                       ) : wasCopied ? (
@@ -1090,7 +1096,7 @@ export default function StartkapitalPage() {
                                           : "border-indigo-500/25 bg-indigo-950/35 text-indigo-100 hover:border-indigo-400/60 hover:bg-indigo-500/20"
                                     }`}
                                   >
-                                    <span className="font-bold text-indigo-300">
+                                    <span className="font-bold text-indigo-300 select-none">
                                       {veh.count}×
                                     </span>
                                     <span className="font-mono">
